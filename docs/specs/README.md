@@ -1,4 +1,5 @@
 # Specs
 
-| Spec | Status | Summary |
-| ---- | ------ | ------- |
+| Spec                                              | Status   | Summary                                                                   |
+| ------------------------------------------------- | -------- | ------------------------------------------------------------------------- |
+| [0001 Level validation](0001-level-validation.md) | Accepted | Tells submitters what is wrong with their level, and approves valid ones. |
