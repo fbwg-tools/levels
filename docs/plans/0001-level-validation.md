@@ -4,7 +4,7 @@
 
 - **Spec:** [0001](../specs/0001-level-validation.md)
 - **Branch:** `feat/level-validation`
-- **Status:** Approved
+- **Status:** In progress
 
 ## Tree
 
