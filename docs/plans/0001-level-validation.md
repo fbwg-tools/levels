@@ -125,7 +125,7 @@ Node runs these files itself, so imports of our own files end in `.ts`, types ar
     - Exit with 1 if there is an error, otherwise 0. A missing or empty `level/` is a success.
     - Test it as a process on temporary folders: no levels, only valid ones, a path error, a symbolic link to a file and to a folder. Leave the case with only warnings to integration, because it needs A.
 - **Verify:** `npx vitest run --config site/vite.config.ts cli`, `notch run validate`, `npx tsc --noEmit`, `npx eslint site`
-- [ ] Done
+- [x] Done
 
 ### D. A pull request gets the right verdict, and the actions that go with it
 
