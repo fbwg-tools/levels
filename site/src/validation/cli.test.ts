@@ -83,6 +83,18 @@ describe('validate', () => {
         );
     });
 
+    test('succeeds and prints the warnings if there are no errors', async () => {
+        const level = createMinimalLevel();
+        level.layers[2].objects.push({ id: 900, name: '', type: 'pusher', x: 0, y: 0, width: 32, height: 32 });
+        await addFile('level/Sam/Tower.json', encodeLevel(level));
+
+        const { exitCode, stdout, stderr } = await runCli([root]);
+
+        expect({ exitCode, stderr }).toEqual({ exitCode: 0, stderr: '' });
+        expect(stdout).toMatch(/^`"level\/Sam\/Tower\.json"`\n {4}warning unknown-type: .*pusher/);
+        expect(stdout).toContain('Checked 1 file: 0 errors, 1 warning.');
+    });
+
     test('prints every problem of a file', async () => {
         await addFile('level/Sam/a.b.json', '{');
 

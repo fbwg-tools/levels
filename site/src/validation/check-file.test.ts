@@ -176,6 +176,14 @@ describe('checkFile', () => {
         expect(listCodes(problems)).toEqual(['name', 'name-taken', 'too-large']);
     });
 
+    test('reports a wrong name together with every problem in the content', async () => {
+        const level = createMinimalLevel();
+        level.layers[1].objects.splice(3, 1);
+        const file = createFile('level/Sam/-Tower.json', { read: () => Promise.resolve(encodeLevel(level)) });
+
+        expect(listCodes(await checkFile(file, [file.path]))).toEqual(['name', 'character']);
+    });
+
     test('still reads a file with a wrong and taken name', async () => {
         const file = createFile('level/Sam/-Tower.json', { read: failToRead });
 
