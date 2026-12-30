@@ -17,6 +17,10 @@ command = "npx vite build --config site/vite.config.ts"
 description = "Run every test"
 command = "npx vitest run --config site/vite.config.ts --passWithNoTests"
 
+[targets.validate]
+description = "Check every level in level/"
+command = "node site/src/validation/cli.ts"
+
 [targets.lint]
 description = "Check the types, the code, the formatting and the Markdown"
 command = "true"
