@@ -1,0 +1,47 @@
+# Private, so that levels, which belong to this Project, are in no Version or
+# Changelog. The code is the Project in site/, which does have a Version.
+[project]
+name = "levels"
+version = "private"
+description = "Custom levels for Fireboy & Watergirl, and the site that shows them"
+
+[targets.dev]
+description = "Run the site locally with live reload"
+command = "npx vite --config site/vite.config.ts"
+
+[targets.build]
+description = "Build the site into dist/"
+command = "npx vite build --config site/vite.config.ts"
+
+[targets.test]
+description = "Run every test"
+command = "npx vitest run --config site/vite.config.ts --passWithNoTests"
+
+[targets.lint]
+description = "Check the types, the code, the formatting and the Markdown"
+command = "true"
+depends_on = ["lint:types", "lint:code", "lint:format", "lint:markdown"]
+
+[targets."lint:types"]
+description = "Check the types"
+command = "npx tsc --noEmit"
+
+[targets."lint:code"]
+description = "Run ESLint"
+command = "npx eslint ."
+
+[targets."lint:format"]
+description = "Check the formatting"
+command = "npx prettier --check ."
+
+[targets."lint:markdown"]
+description = "Check the Markdown, and that relative links lead somewhere"
+command = "npx markdownlint-cli2"
+
+[targets.format]
+description = "Format everything"
+command = "npx prettier --write ."
+
+[targets.clean]
+description = "Remove build output and caches"
+command = "rm -rf dist node_modules/.vite .notch site/.notch"

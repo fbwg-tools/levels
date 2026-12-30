@@ -1,0 +1,9 @@
+/dist/
+/.claude/
+/docs/reviews/
+/docs/drafts/
+CHANGELOG.md
+# Submitted by others, and written by level editors
+/level/
+# Copied from the shared coding standards
+CODING_STANDARDS.md

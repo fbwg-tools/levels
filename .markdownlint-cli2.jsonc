@@ -1,0 +1,19 @@
+{
+    "globs": ["**/*.md"],
+    "ignores": [
+        "**/node_modules/**",
+        ".claude/**",
+        "docs/reviews/**",
+        "docs/drafts/**",
+        "level/**",
+        "**/CHANGELOG.md",
+        "CLAUDE.md",
+        "CODING_STANDARDS.md",
+    ],
+    // Fails on links to files and headings that don't exist
+    "customRules": ["markdownlint-rule-relative-links"],
+    "config": {
+        "line-length": false,
+        "relative-links": true,
+    },
+}

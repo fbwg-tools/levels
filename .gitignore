@@ -1,0 +1,8 @@
+/node_modules/
+/dist/
+.notch/
+
+# Agents' worktrees and working files
+/.claude/worktrees/
+/docs/reviews/
+/docs/drafts/
