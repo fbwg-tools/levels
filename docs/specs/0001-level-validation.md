@@ -11,7 +11,7 @@ Merging into `develop` puts a level online right away, so a broken level that sl
 
 ## Behaviour
 
-Every pull request into `develop` is checked when it is opened, reopened or pushed to. The check looks at the files that the pull request changes, and ends in one of four results:
+Every pull request into `develop` is checked when it is opened, reopened, edited or pushed to. An edit counts because it can change the target branch to `develop`. The check looks at the files that the pull request changes, and ends in one of four results:
 
 | Result           | When                                                        | Check | Comment                                 | Approval |
 | ---------------- | ----------------------------------------------------------- | ----- | --------------------------------------- | -------- |
@@ -139,6 +139,8 @@ How the plan reads this spec where it left room:
 - **Positions in messages count from 0**, like in Tiled.
 - **An outdated run writes nothing and fails.** The run for the newer commit gives the result.
 - **When a pull request no longer has levels, its comment is deleted**, because it would describe an older push.
+- **Every edit runs the whole check**, also when only the title changed. Skipping those would replace a red check with a skipped one.
+- **Known limitation:** GitHub refuses comments over 65,536 characters, so a longer one is cut off. It says how many problems are left out, and leaves out warnings first.
 - **If GitHub doesn't list every changed file, the check fails.** It lists at most 3,000.
 
 ## Acceptance criteria
@@ -175,6 +177,7 @@ Pull requests:
 - [ ] One without levels gets no comment and no approval, and its check is green.
 - [ ] One with 100 valid levels is approved. One with 101 isn't.
 - [ ] A push to an approved pull request dismisses the approval. If the levels are still valid, it is approved again.
+- [ ] One whose target branch is changed to `develop` is checked.
 - [ ] After several pushes there is still one comment, which describes the last one.
 - [ ] A level name or a value in a level with Markdown, HTML or an `@mention` shows up as plain text in the comment.
 - [ ] A run for a commit that is no longer the last one doesn't approve.

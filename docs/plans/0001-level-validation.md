@@ -4,7 +4,7 @@
 
 - **Spec:** [0001](../specs/0001-level-validation.md)
 - **Branch:** `feat/level-validation`
-- **Status:** Draft
+- **Status:** Approved
 
 ## Tree
 
@@ -175,7 +175,7 @@ Node runs these files itself, so imports of our own files end in `.ts`, types ar
 
 - **Wires:**
     - `site/src/submission/main.ts`: reads `GITHUB_API_URL`, `GITHUB_REPOSITORY`, `GITHUB_TOKEN` and `PULL_REQUEST_NUMBER`, runs `checkPullRequest`, prints the verdict, and exits with 1 for `invalid` or any rejection.
-    - `.github/workflows/validate-levels.yml`: on `pull_request_target` into `develop` for `opened`, `reopened` and `synchronize`. Permissions `contents: read` and `pull-requests: write`. One run per pull request number, and a new one cancels the old one. It checks out `ref: develop` with `persist-credentials: false`, sets up Node 26 without a cache, and runs `node site/src/submission/main.ts`. No `npm ci`. The number and token are passed through `env`, and nothing else from the event is used.
+    - `.github/workflows/validate-levels.yml`: on `pull_request_target` into `develop` for `opened`, `reopened`, `synchronize` and `edited`. Don't skip edits that leave the target branch alone: a skipped check would replace a red one, and could cancel a run that is needed. Permissions `contents: read` and `pull-requests: write`. One run per pull request number, and a new one cancels the old one. It checks out `ref: develop` with `persist-credentials: false`, sets up Node 26 without a cache, and runs `node site/src/submission/main.ts`. No `npm ci`. The number and token are passed through `env`, and nothing else from the event is used.
     - `.github/workflows/ci.yml`: add `validate` to the Targets.
     - `notch.toml`: remove `--passWithNoTests`, and that note from `AGENTS.md`.
     - `site/src/submission/submission.test.ts`: runs `main.ts` as a process against the fake GitHub.
@@ -186,7 +186,7 @@ Node runs these files itself, so imports of our own files end in `.ts`, types ar
     - "The command": the tests of C, plus one with only warnings. Check the last criterion in the CI run of the pushed branch.
     - "Pull requests": one case per criterion in `submission.test.ts`, with real levels, the real comment and several runs in a row against the same fake.
     - Safety: read the workflow once more against each point under Safety in the spec.
-    - On GitHub itself: `pull_request_target` uses the workflow on the default branch, so this can't run on the feature's own pull request. Ask the user for a scratch repository that has the branch as its default branch and the setting on. Open a pull request there and walk through valid, broken, fixed, a changed `README.md`, a name with Markdown and a mention, and the setting off. Look at the comment, check and approval each time. Without a scratch repository, report these criteria as only tested against the fake.
+    - On GitHub itself: `pull_request_target` uses the workflow on the default branch, so this can't run on the feature's own pull request. Use the scratch repository `mosskernel/fwbg-levels-test`, which the user made for this and which may approve pull requests. Push the feature branch there as `develop`, and make that the default branch. It has no `RELEASE_TOKEN`, so ignore failures of the release workflows. Open a pull request there and walk through valid, broken, fixed, a changed `README.md`, a value with Markdown and a mention, a pull request whose target is changed to `develop`, and the setting off. Turn the setting back on afterwards. Look at the comment, check and approval each time.
 - [ ] Done
 
 ## Deviations
