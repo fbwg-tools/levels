@@ -83,7 +83,7 @@ Node runs these files itself, so imports of our own files end in `.ts`, types ar
     - E: `renderComment(verdict: Exclude<Verdict, 'no-levels'>, reports: readonly FileReport[]): string` in `render-comment.ts`, returns `''`.
     - F: `createGitHubHost(options: GitHubOptions): PullRequestHost` with `interface GitHubOptions { apiUrl: string; repository: string; pullRequestNumber: number; token: string }` in `github-host.ts`, throws.
 - **Verify:** `notch run lint build test`, and `node site/src/validation/problem.ts` runs without an error, which proves that Node accepts the syntax.
-- [ ] Done
+- [x] Done
 
 ## Tasks
 
@@ -191,4 +191,4 @@ Node runs these files itself, so imports of our own files end in `.ts`, types ar
 
 ## Deviations
 
-None yet.
+- **Core:** `.gitignore` now ignores `node_modules/` in every folder, because Vitest writes its cache to `site/node_modules/.vite/`.
