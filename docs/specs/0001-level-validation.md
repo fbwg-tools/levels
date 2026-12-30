@@ -121,6 +121,26 @@ A maintainer has to turn on **Allow GitHub Actions to create and approve pull re
 - **Assumption:** after changing their GitHub username, a maker asks a maintainer to move their levels.
 - **Assumption:** draft pull requests are treated like any other.
 
+How the plan reads this spec where it left room:
+
+- **Node runs the TypeScript directly**, without a build or any package. So the workflow with the token that can write installs nothing.
+- **Without levels, the result is always _No levels_**, however many files changed. Errors come before _Needs a look_, also with more than 100 files.
+- **A rename is a deletion of the old path and an addition of the new one.** A copy is only an addition. Deleting a file under `level/` that is in no maker's folder is an `owner` error.
+- **`name-taken` compares with `develop` as it would be after the merge**, so it also sees levels that were merged after the branch was made.
+- **A file with a `path` error isn't read.** One with another path problem is, so that its maker hears everything at once.
+- **Text that isn't valid UTF-8 is a `json` error.** A byte order mark is allowed.
+- **Entries of `layers` or `tilesets` that aren't objects give `not-a-level`**, and an `objects` that isn't a list of objects gives `layer`. They are errors, because a game would trip over them.
+- **Of layers with the same name, the first one counts.**
+- **A check that can't be done is skipped, not failed.** Without the `Chars` layer or a usable `Chars.json`, there are no `character` problems and the ids in `Chars` aren't judged. Without a correct `Ground` size, pools aren't judged. This keeps one mistake from giving many problems.
+- **A `firstgid` that isn't a whole number of 1 or more makes its tileset unusable**, as if it was missing.
+- **`width` and `height` are those of the map.** If they aren't whole numbers of 1 or more, that is `ground-size`.
+- **The unused ids 8 and 9 of `Objects.json` are unknown.** So is an object in `Chars` without an id. Unknown types are grouped with a count, like ids.
+- **A pool that is several rows deep is a run per row**, and water and frozen water are different tiles.
+- **Positions in messages count from 0**, like in Tiled.
+- **An outdated run writes nothing and fails.** The run for the newer commit gives the result.
+- **When a pull request no longer has levels, its comment is deleted**, because it would describe an older push.
+- **If GitHub doesn't list every changed file, the check fails.** It lists at most 3,000.
+
 ## Acceptance criteria
 
 The validator:
