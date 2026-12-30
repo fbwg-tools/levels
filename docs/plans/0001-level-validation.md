@@ -102,7 +102,7 @@ Node runs these files itself, so imports of our own files end in `.ts`, types ar
     - Messages are for players who are new to this: plain words, what is wrong, where (tile position, or Tiled's object id), and what to do if that is short. Everything from the file goes through `quote`.
     - Test each criterion under "The validator" except those on size, names and paths.
 - **Verify:** `npx vitest run --config site/vite.config.ts validate-level`, `npx tsc --noEmit`, `npx eslint site`
-- [ ] Done
+- [x] Done
 
 ### B. A file in the wrong place, with a wrong name or too large gives the right problems
 
@@ -115,7 +115,7 @@ Node runs these files itself, so imports of our own files end in `.ts`, types ar
     - A failing `read` rejects. It is not a problem of the level.
     - The stub of `validateLevel` may still return `[]`, so use valid levels in tests that reach it. Pad one with spaces for the size limits.
 - **Verify:** `npx vitest run --config site/vite.config.ts check-file`, `npx tsc --noEmit`, `npx eslint site`
-- [ ] Done
+- [x] Done
 
 ### C. `notch run validate` checks every level in the repository
 
@@ -143,7 +143,7 @@ Node runs these files itself, so imports of our own files end in `.ts`, types ar
     Any rejection of the host passes through, so nothing is approved after a failure. Write an in-memory host in the test that records what is written. Get errors from `owner`, since `checkFile` and `renderComment` may still be stubs. Test every criterion under "Pull requests" that this file decides, including 100 and 101 files.
 
 - **Verify:** `npx vitest run --config site/vite.config.ts check-pull-request`, `npx tsc --noEmit`, `npx eslint site`
-- [ ] Done
+- [x] Done
 
 ### E. The comment explains the result, and can't be abused
 
@@ -154,7 +154,7 @@ Node runs these files itself, so imports of our own files end in `.ts`, types ar
     - GitHub refuses a comment over 65,536 characters. Stop at 60,000, between two problems, and say how many are left out and that `notch run validate` lists them all. Errors of every file come before warnings are left out.
     - Test with Markdown, HTML, backticks, newlines, links and mentions in paths and values, and with 100,000 problems.
 - **Verify:** `npx vitest run --config site/vite.config.ts render-comment`, `npx tsc --noEmit`, `npx eslint site`
-- [ ] Done
+- [x] Done
 
 ### F. The check can talk to GitHub
 
@@ -169,7 +169,7 @@ Node runs these files itself, so imports of our own files end in `.ts`, types ar
     - Approve: `POST /pulls/{n}/reviews` with `event: APPROVE` and `commit_id`. A 422 whose text says that GitHub Actions is not permitted to approve pull requests becomes `ApprovalNotAllowedError`, whose message names the setting **Allow GitHub Actions to create and approve pull requests**.
     - The fixture is a `node:http` server that holds a pull request, its files, trees, blobs, reviews and comments, answers these endpoints with pages, and can be told to fail or to refuse approvals. Integration uses it too.
 - **Verify:** `npx vitest run --config site/vite.config.ts github-host`, `npx tsc --noEmit`, `npx eslint site`
-- [ ] Done
+- [x] Done
 
 ## Integration
 
@@ -192,3 +192,4 @@ Node runs these files itself, so imports of our own files end in `.ts`, types ar
 ## Deviations
 
 - **Core:** `.gitignore` now ignores `node_modules/` in every folder, because Vitest writes its cache to `site/node_modules/.vite/`.
+- **D:** the check also rejects if the host lists the same path twice, because a page that shifts while listing could hide a file.
