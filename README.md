@@ -22,6 +22,8 @@ notch run dev     # run the site locally with live reload
 
 `notch workspace` and `notch project` list the rest.
 
+The check on pull requests approves valid levels as `github-actions[bot]`. For that, a maintainer has to turn on **Allow GitHub Actions to create and approve pull requests** in the settings of the repository, under Actions > General. If it can't be changed there, turn it on for the organisation first. While it is off, the check on every pull request with only valid levels fails.
+
 ## License
 
 Code is licensed under [MIT](LICENSE). Levels are licensed under [CC BY 4.0](level/LICENSE): their makers keep the rights, and agree to that license by submitting them. Credit the maker when you share a level.
