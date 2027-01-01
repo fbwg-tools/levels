@@ -259,7 +259,22 @@ describe('a push during the check', () => {
         const host = new InMemoryHost(changes);
         host.before.listChangedFiles = () => host.push('head-2');
 
-        await expect(checkPullRequest(host)).rejects.toThrow('new commit');
+        await expect(checkPullRequest(host)).rejects.toThrow('outdated');
+
+        expect(host.approvals).toEqual([]);
+        expect(host.comment).toBe(EARLIER_COMMENT);
+    });
+
+    test.each([
+        ['its target branch', { baseRef: 'other' }],
+        ['its number of changed files', { changedFileCount: 2 }],
+    ])('writes nothing if %s changes during the check', async (_, change) => {
+        const host = new InMemoryHost([changed('level/Sam/New.json')]);
+        host.before.listFiles = () => {
+            host.pullRequest = { ...host.pullRequest, ...change };
+        };
+
+        await expect(checkPullRequest(host)).rejects.toThrow('outdated');
 
         expect(host.approvals).toEqual([]);
         expect(host.comment).toBe(EARLIER_COMMENT);

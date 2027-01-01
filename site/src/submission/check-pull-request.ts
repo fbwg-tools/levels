@@ -31,15 +31,23 @@ export async function checkPullRequest(host: PullRequestHost): Promise<Verdict> 
     const reports = hasLevels ? await checkLevels(host, pullRequest, paths) : [];
     const verdict = hasLevels ? judge(pullRequest, allPaths, reports) : 'no-levels';
 
-    const { headSha } = await host.readPullRequest();
-    if (headSha !== pullRequest.headSha) {
-        throw new Error('The pull request got a new commit during the check, so this result is outdated');
+    if (isOutdated(pullRequest, await host.readPullRequest())) {
+        throw new Error('The pull request changed during the check, so this result is outdated');
     }
 
     await host.setComment(verdict === 'no-levels' ? undefined : renderComment(verdict, reports));
     if (verdict === 'approved') await host.approve(pullRequest.headSha);
 
     return verdict;
+}
+
+/** Whether anything that the result depends on is different now. */
+function isOutdated(checked: PullRequest, current: PullRequest): boolean {
+    return (
+        current.headSha !== checked.headSha ||
+        current.baseRef !== checked.baseRef ||
+        current.changedFileCount !== checked.changedFileCount
+    );
 }
 
 async function listAllChangedFiles(host: PullRequestHost, pullRequest: PullRequest): Promise<readonly ChangedFile[]> {

@@ -31,7 +31,7 @@ The commands are in [AGENTS.md](AGENTS.md#commands).
 2. [`main.ts`](site/src/submission/main.ts) reads the environment and creates the GitHub host.
 3. [`check-pull-request.ts`](site/src/submission/check-pull-request.ts) dismisses the bot's earlier approval, and lists the changed files, and every file on both the pull request and its target branch.
 4. [`check-file.ts`](site/src/validation/check-file.ts) and [`validate-level.ts`](site/src/validation/validate-level.ts) give the problems of each level, which is downloaded as data.
-5. If the pull request has no new commit since step 3, [`render-comment.ts`](site/src/submission/render-comment.ts) writes the comment and the host posts it.
+5. If the pull request still has the same commit, target branch and number of changed files as in step 3, [`render-comment.ts`](site/src/submission/render-comment.ts) writes the comment and the host posts it.
 6. Only if every changed file is a level without errors, and there are at most 100, the host approves the commit that was checked. `main.ts` exits with 1 for an error or a check that failed.
 
 ## Conventions
