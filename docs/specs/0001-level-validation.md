@@ -1,6 +1,6 @@
 # 0001. Level validation
 
-- **Status:** Accepted
+- **Status:** Implemented
 - **Date:** 2026-12-30
 
 ## Problem
@@ -137,11 +137,13 @@ How the plan reads this spec where it left room:
 - **The unused ids 8 and 9 of `Objects.json` are unknown.** So is an object in `Chars` without an id. Unknown types are grouped with a count, like ids.
 - **A pool that is several rows deep is a run per row**, and water and frozen water are different tiles.
 - **Positions in messages count from 0**, like in Tiled.
-- **An outdated run writes nothing and fails.** The run for the newer commit gives the result.
+- **An outdated run writes nothing more and fails.** It is outdated if the last commit, the target branch or the number of changed files is different at the end. The run for the newer commit gives the result.
 - **When a pull request no longer has levels, its comment is deleted**, because it would describe an older push.
 - **Every edit runs the whole check**, also when only the title changed. Skipping those would replace a red check with a skipped one.
 - **Known limitation:** GitHub refuses comments over 65,536 characters, so a longer one is cut off. It says how many problems are left out, and leaves out warnings first.
-- **If GitHub doesn't list every changed file, the check fails.** It lists at most 3,000.
+- **If GitHub doesn't list every changed file, the check fails.** It lists at most 3,000. It also fails if GitHub lists a path twice, because a list that shifts while it is read could hide a file.
+- **Text from a level can't start a workflow command in the log of CI.** GitHub's runner still reads the old form `##[command]` anywhere in a line, so messages show `##[` as `\u0023#[`.
+- **Known limitation:** there is no maximum to the number of levels in a pull request, or to the problems that are kept. About 100 levels made to give as many warnings as possible can use up the memory, and about 1,000 levels the hourly limit of GitHub's API. The check is then red and nothing is approved.
 
 ## Acceptance criteria
 
