@@ -105,7 +105,7 @@ Without levels it is only this, so there is no `#levels` for the scripts to find
 
 **Verify:** `notch run lint build test validate`
 
-- [ ] Done
+- [x] Done
 
 ## Tasks
 
