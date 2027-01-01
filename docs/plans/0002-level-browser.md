@@ -125,7 +125,7 @@ Without levels it is only this, so there is no `#levels` for the scripts to find
     - In `vite.config.ts`, add the plugins with the root of the repository.
     - Test with Vite's own `build` and `createServer` on the real `site/` and a temporary root, with `configFile: false`. Use `createMinimalLevel` and `encodeLevel` for levels. Cover every endpoint criterion in the spec, including no levels, warnings only, two names that differ in capitals, a maker with HTML, and a second build after a level is deleted.
 - **Verify:** `npx vitest run --config site/vite.config.ts publishing && notch run lint build`
-- [ ] Done
+- [x] Done
 
 ### B. Searching filters the list and follows the URL
 
@@ -141,7 +141,7 @@ Without levels it is only this, so there is no `#levels` for the scripts to find
     - Links load the page again, so no `popstate` handler is needed.
     - Test in jsdom, with `renderLevels` for the HTML and `history.replaceState` to set the URL. Cover the page criteria about searching, `?maker=Sa`, both parameters together, and that `history.length` stays the same while typing.
 - **Verify:** `npx vitest run --config site/vite.config.ts page/search && notch run lint`
-- [ ] Done
+- [x] Done
 
 ### C. Copy JSON puts a level on the clipboard
 
@@ -154,7 +154,7 @@ Without levels it is only this, so there is no `#levels` for the scripts to find
     - On any failure, `.level-message` says **Couldn't copy. Download the level instead.** That includes a browser without `navigator.clipboard` or `ClipboardItem`. A new click clears the message.
     - Test in jsdom with fake timers and a fake `fetch`, `ClipboardItem` and clipboard, because jsdom has none of these. Cover success, a 404, a network failure, a refused clipboard, no clipboard at all, and a second click within 2 seconds.
 - **Verify:** `npx vitest run --config site/vite.config.ts page/copy-level && notch run lint`
-- [ ] Done
+- [x] Done
 
 ### D. The page looks good on every screen and in both themes
 
@@ -168,7 +168,7 @@ Without levels it is only this, so there is no `#levels` for the scripts to find
     - It has to look right without JavaScript too, when the search box and the copy buttons are hidden.
     - To see it with levels before A is done, write a page outside the repository from `index.html` and `renderLevels` with made-up levels, and remove `hidden` by hand for each state in the spec.
 - **Verify:** the `browser` skill: screenshots of every state at 320 and 1280 pixels in both themes, where `document.documentElement.scrollWidth` isn't larger than the window. Then `notch run lint build`.
-- [ ] Done
+- [x] Done
 
 ## Integration
 
@@ -193,4 +193,8 @@ Without levels it is only this, so there is no `#levels` for the scripts to find
 
 ## Deviations
 
-None yet.
+None change the contract. Where the plan left room:
+
+- **A:** `__VITE_` in a name is written as `&#95;_VITE_` in the page, because Vite replaces its own markers even after a `post` hook, which would make the build fail. Browsers show the same name.
+- **C:** Only the last click on a button decides what it shows. The 2 seconds start again when the second copy succeeds, not at the click.
+- **D:** The error message is below the buttons at every width, instead of next to them.
