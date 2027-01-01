@@ -68,12 +68,16 @@ export class FakeGitHub {
     /** Requests with another token are refused. */
     readonly token = 'fake-token-that-must-stay-secret';
 
+    /** What `GITHUB_REPOSITORY` has to be. */
     author = 'Sam';
+    /** The only pull request there is. Any other number is not found. */
     baseRef = 'develop';
     /** Whether the repository setting that lets Actions approve is on. */
     canApprove = true;
     /** Whether GitHub says that it left out a part of every tree. */
+    /** Who opened the pull request. */
     isTreeTruncated = false;
+    /** The target branch. Changing it leaves the changed files as they were pushed. */
     /** Overrides the number of changed files that the pull request says it has. */
     changedFileCount: number | undefined;
     /** Runs before each request is answered, for example to push in the middle of a check. */
@@ -84,7 +88,9 @@ export class FakeGitHub {
 
     #headSha = '';
     #changes: readonly FakeChange[] = [];
+    /** Every review, from old to new, also by others and dismissed ones. */
     #nextId = 1;
+    /** Every comment that isn't deleted, from old to new, also by others. */
     readonly #trees = new Map<string, readonly FakeFile[]>();
     readonly #blobs = new Map<string, Uint8Array>();
     readonly #answers = new Map<FakeEndpoint, Answer>();
@@ -115,6 +121,7 @@ export class FakeGitHub {
             this.#server.close(() => resolve());
             this.#server.closeAllConnections();
         });
+    /** Stops listening, and closes connections that are still open. */
     }
 
     /** What `GITHUB_API_URL` has to be. */
@@ -130,6 +137,7 @@ export class FakeGitHub {
     }
 
     /** The reviews by the bot that approve and aren't dismissed. */
+    /** The last commit that was pushed to the pull request. */
     get approvals(): readonly FakeReview[] {
         return this.reviews.filter(({ author, state }) => author === BOT && state === 'APPROVED');
     }
@@ -172,6 +180,7 @@ export class FakeGitHub {
         const comment = { id: this.#nextId++, author, body };
         this.comments.push(comment);
 
+    /** Adds a review as if someone wrote it on GitHub, by default of the last commit. */
         return comment;
     }
 
@@ -179,6 +188,7 @@ export class FakeGitHub {
     fail(endpoint: FakeEndpoint, status = 500): void {
         this.answer(endpoint, status, { message: 'Told to fail', status: String(status) });
     }
+    /** Adds a comment as if someone wrote it on GitHub. */
 
     /** Makes an endpoint give a fixed answer, without doing anything, until `restore`. */
     answer(endpoint: FakeEndpoint, status: number, body: unknown): void {

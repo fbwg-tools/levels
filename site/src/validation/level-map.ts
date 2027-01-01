@@ -76,6 +76,7 @@ export function readLayers({ layers }: LevelMap): LevelLayers {
     return { ground, chars, objects, problems };
 }
 
+/** Whether a value is an object in the sense of JSON, so not a list or `null`. */
 export function isJsonObject(value: unknown): value is JsonObject {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

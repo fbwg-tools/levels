@@ -35,4 +35,5 @@ export interface PullRequestHost {
     approve(commitSha: string): Promise<void>;
 }
 
+/** The repository setting that lets GitHub Actions approve pull requests is off. */
 export class ApprovalNotAllowedError extends Error {}

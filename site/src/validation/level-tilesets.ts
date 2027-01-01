@@ -39,6 +39,7 @@ export class LevelTilesets {
             .sort((a, b) => a.firstgid - b.firstgid);
     }
 
+    /** Whether the level has a tileset with this file name and a usable `firstgid`. */
     has(name: TilesetName): boolean {
         return this.#tilesets.some((tileset) => tileset.name === name);
     }
