@@ -18,7 +18,7 @@ export interface LevelFile {
     read(): Promise<Uint8Array>;
 }
 
-interface LevelLocation {
+export interface LevelLocation {
     readonly maker: string;
     readonly name: string;
 }
@@ -54,7 +54,7 @@ export function isLevelPath(path: string): boolean {
 }
 
 /** Splits `level/<maker>/<name>.json`. The name may still break the rules, or be empty. */
-function parseLevelPath(path: string): LevelLocation | undefined {
+export function parseLevelPath(path: string): LevelLocation | undefined {
     const [root, maker, fileName, ...rest] = path.split('/');
     if (root !== 'level' || !maker || rest.length > 0) return undefined;
     if (!fileName?.endsWith(LEVEL_EXTENSION)) return undefined;
