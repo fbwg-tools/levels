@@ -201,6 +201,7 @@ describe('a level that is not in the folder of the author', () => {
         github.push([change]);
 
         expectInvalid(await runCheck(), 'your own folder, `"level/Sam/"`');
+        expect(readOnlyComment().match(/\*\*(Error|Warning):\*\*/g)).toEqual(['**Error:**']);
     });
 });
 
