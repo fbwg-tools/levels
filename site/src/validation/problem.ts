@@ -5,6 +5,9 @@ const MAX_QUOTED_CODE_UNITS = 2 * MAX_QUOTED_CHARACTERS;
 
 const UNSAFE_CHARACTERS = /[\p{Control}\p{Format}\p{Line_Separator}\p{Paragraph_Separator}]/gu;
 
+/** GitHub's runner takes this for the start of a command anywhere in a line of a log, not only at the start. */
+const OLD_COMMAND_START = '##[';
+
 export type Severity = 'error' | 'warning';
 
 /** Every code that a problem can have, with its severity. */
@@ -53,6 +56,7 @@ export function hasErrors(problems: readonly Problem[]): boolean {
 
 /**
  * Shows an untrusted value as JSON in one Markdown code span, which it can't break out of.
+ * It can't start a workflow command in the log of CI either.
  * A long value is cut off. This is the only safe way to put such a value in a message.
  */
 export function quote(value: unknown): string {
@@ -60,7 +64,10 @@ export function quote(value: unknown): string {
     const { text, isCut } = cutOff(isText ? value : stringifyStart(value, MAX_QUOTED_CODE_UNITS));
 
     const json = isText ? JSON.stringify(text) : text;
-    const safe = json.replaceAll('`', "'").replace(UNSAFE_CHARACTERS, escapeCharacter);
+    const safe = json
+        .replaceAll('`', "'")
+        .replaceAll(OLD_COMMAND_START, '\\u0023#[')
+        .replace(UNSAFE_CHARACTERS, escapeCharacter);
 
     return `\`${safe}${isCut ? '…' : ''}\``;
 }

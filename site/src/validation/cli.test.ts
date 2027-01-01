@@ -10,8 +10,8 @@ const CLI_PATH = join(import.meta.dirname, 'cli.ts');
 const REPOSITORY_ROOT = join(import.meta.dirname, '../../..');
 const VALID_CONTENT = encodeLevel(createMinimalLevel());
 
-/** What GitHub Actions would run as a command if it was in the output of CI. */
-const WORKFLOW_COMMAND = /^\s*(?:::|##\[)/m;
+/** What GitHub Actions would run as a command if it was in the output of CI. The old form works anywhere in a line. */
+const WORKFLOW_COMMAND = /^\s*::|##\[/m;
 
 interface Result {
     readonly exitCode: number | string | null | undefined;
@@ -161,8 +161,21 @@ describe('validate', () => {
         expect(stdout + stderr).not.toMatch(WORKFLOW_COMMAND);
     });
 
+    test('never prints a workflow command in the old form from a path or a level', async () => {
+        const level = createMinimalLevel();
+        level.layers[2].objects.push({ id: 900, name: '', type: '##[error]c', x: 0, y: 0, width: 32, height: 32 });
+        await addFile('level/Sam/a##[error]b.json', encodeLevel(level));
+
+        const { exitCode, stdout, stderr } = await runCli([root]);
+
+        expect(exitCode).toBe(1);
+        expect(stdout).toContain('a\\u0023#[error]b.json');
+        expect(stdout).toContain('`"\\u0023#[error]c"`');
+        expect(stdout + stderr).not.toMatch(WORKFLOW_COMMAND);
+    });
+
     test('fails without a workflow command if the repository can not be read', async () => {
-        const { exitCode, stdout, stderr } = await runCli([join(root, 'missing\n::error::b')]);
+        const { exitCode, stdout, stderr } = await runCli([join(root, 'missing\n::error::b##[error]c')]);
 
         expect(exitCode).toBe(1);
         expect(stdout).toBe('');

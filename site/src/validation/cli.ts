@@ -56,7 +56,10 @@ async function checkLevels(root: string): Promise<FileReport[]> {
     return reports;
 }
 
-/** No line may start with text from a level or path, since CI would run it as a command if it starts with `::`. */
+/**
+ * Text from a level or path may only be printed through `quote`, since CI would run it as a command
+ * if a line starts with `::` or has `##[` anywhere.
+ */
 function renderReports(reports: readonly FileReport[]): string {
     const files = reports
         .filter(({ problems }) => problems.length > 0)

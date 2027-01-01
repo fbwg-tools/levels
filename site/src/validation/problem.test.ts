@@ -106,6 +106,33 @@ describe('quote', () => {
         expect(quote({ [character]: 1 })).toBe(`\`{"${escaped}":1}\``);
     });
 
+    test.each([
+        ['text', '##[error]x', '`"\\u0023#[error]x"`'],
+        ['text with more number signs', '###[a]##[b]', '`"#\\u0023#[a]\\u0023#[b]"`'],
+        ['a nested value', [{ a: '##[error]' }], '`[{"a":"\\u0023#[error]"}]`'],
+        ['a key', { '##[error]': 1 }, '`{"\\u0023#[error]":1}`'],
+        ['text after a backslash', '\\##[error]', '`"\\\\\\u0023#[error]"`'],
+    ])('escapes the start of an old workflow command in %s, as valid JSON', (_, value, expected) => {
+        const quoted = quote(value);
+
+        expect(quoted).toBe(expected);
+        expect(JSON.parse(quoted.slice(1, -1))).toEqual(value);
+    });
+
+    test('leaves number signs and brackets that are not such a command as they are', () => {
+        expect(quote('#[a] ## [b] ##')).toBe('`"#[a] ## [b] ##"`');
+    });
+
+    test('escapes the start of an old workflow command at the limit, without counting the escape', () => {
+        const start = 'a'.repeat(197);
+
+        expect(quote(`${start}##[`)).toBe(`\`"${start}\\u0023#["\``);
+        expect(quote(`${start}##[b`)).toBe(`\`"${start}\\u0023#["…\``);
+        expect(quote(`${start}a##[`)).toBe(`\`"${start}a##"…\``);
+        // A bracket and a quote come before the text
+        expect(quote([`${start.slice(2)}##[b`])).toBe(`\`["${start.slice(2)}\\u0023#[…\``);
+    });
+
     test.each([199, 200])('shows all of a text of %i characters', (length) => {
         expect(quote('a'.repeat(length))).toBe(`\`"${'a'.repeat(length)}"\``);
     });
