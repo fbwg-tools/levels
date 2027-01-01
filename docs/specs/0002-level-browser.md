@@ -131,6 +131,19 @@ The look is free to choose while building, without images, fonts or other files 
 - **"Maker", not "creator"**, as in the rest of the repository.
 - **Submissions open with this feature.** The README said to wait for the site, so it stops saying that levels can't be submitted yet.
 
+How the plan reads this spec where it left room:
+
+- **A missing `level/` can't be read**, so the build fails. `validate` still accepts it.
+- **Sorting compares character by character**, so _Level 10_ comes before _Level 2_. Makers that differ only in capitals are in a fixed order.
+- **The text is split at any whitespace**, not only at spaces. A word has to be within the name or within the maker, not partly in both.
+- **`q` holds the text as it was typed**, and is removed if that is only whitespace. Typing keeps `maker`.
+- **The heading spells the maker as in the list**, or as in the URL if that maker has no levels.
+- **One link Show all levels** serves both a maker and a search without matches. It loads the page without parameters, so the back button returns to the search.
+- **With a search without matches, the count says 0 levels.**
+- **Without JavaScript, `q` and `maker` do nothing.** The page is a static file, so it always holds the whole list.
+- **The copied text has no byte order mark**, because it is the text of the level, not its bytes.
+- **Only the build prints the levels that are left out.** The dev server leaves them out silently, and `notch run validate` tells why.
+
 ## Acceptance criteria
 
 Endpoint:
