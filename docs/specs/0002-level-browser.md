@@ -148,37 +148,37 @@ How the plan reads this spec where it left room:
 
 Endpoint:
 
-- [ ] Without levels, the build succeeds and the index is `{ "levels": [] }`.
-- [ ] With levels of two makers, the index lists each with its `name`, `maker` and `url`, sorted by name and then by maker, ignoring capitals.
-- [ ] Two makers can each have a level with the same name. Both are in the index, with different URLs.
-- [ ] Every `url`, resolved against the URL of the index, gives a file that is byte for byte the submitted one, also with a space in the name.
-- [ ] A level with only warnings is published.
-- [ ] A level with an error is in neither the index, the level files nor the page. The build succeeds, and prints its path and errors.
-- [ ] `level/LICENSE` is not published as a level.
-- [ ] If `level/` can't be read, the build fails.
-- [ ] Building again after adding or deleting a level gives the new list, without leftover files.
-- [ ] `notch run dev` serves the page, the index and the level files, and shows a new level after a reload.
+- [x] Without levels, the build succeeds and the index is `{ "levels": [] }`.
+- [x] With levels of two makers, the index lists each with its `name`, `maker` and `url`, sorted by name and then by maker, ignoring capitals.
+- [x] Two makers can each have a level with the same name. Both are in the index, with different URLs.
+- [x] Every `url`, resolved against the URL of the index, gives a file that is byte for byte the submitted one, also with a space in the name.
+- [x] A level with only warnings is published.
+- [x] A level with an error is in neither the index, the level files nor the page. The build succeeds, and prints its path and errors.
+- [x] `level/LICENSE` is not published as a level.
+- [x] If `level/` can't be read, the build fails.
+- [x] Building again after adding or deleting a level gives the new list, without leftover files.
+- [x] `notch run dev` serves the page, the index and the level files, and shows a new level after a reload.
 
 Page:
 
-- [ ] It shows every published level with its name and maker, in the same order as the index.
-- [ ] `lava`, `LAVA` and `sam lava` each find _Lava Maze_ by Sam. `lava alex` doesn't.
-- [ ] Spaces around the search text make no difference, and only spaces show all levels.
-- [ ] Opening `?q=lava`, `?maker=sam` or both shows the filtered list right away, with the search box filled in.
-- [ ] `?maker=Sa` doesn't show the levels of Sam.
-- [ ] Typing updates `q` in the URL, and the back button doesn't go through each key press.
-- [ ] Clicking a maker shows only their levels and the heading. The back button returns to the earlier search.
-- [ ] A search or maker without levels shows **No levels found.**, and **Show all levels** leads back to the whole list.
-- [ ] Without levels, the page shows **There are no levels yet.** and a link to how to submit one.
-- [ ] The count is right for 0, 1 and 2 levels shown.
-- [ ] **Download** saves `<name>.json`, byte for byte the submitted level.
-- [ ] **Copy JSON** puts the text of the level on the clipboard and says **Copied**. If the request or the clipboard fails, the message appears.
-- [ ] A maker's folder with HTML in its name shows up as plain text.
-- [ ] Without JavaScript, all levels are listed and can be downloaded.
-- [ ] At 320 pixels wide nothing overflows, also with a name of 64 characters. Both themes are readable.
-- [ ] Everything can be reached and used with the keyboard.
+- [x] It shows every published level with its name and maker, in the same order as the index.
+- [x] `lava`, `LAVA` and `sam lava` each find _Lava Maze_ by Sam. `lava alex` doesn't.
+- [x] Spaces around the search text make no difference, and only spaces show all levels.
+- [x] Opening `?q=lava`, `?maker=sam` or both shows the filtered list right away, with the search box filled in.
+- [x] `?maker=Sa` doesn't show the levels of Sam.
+- [x] Typing updates `q` in the URL, and the back button doesn't go through each key press.
+- [x] Clicking a maker shows only their levels and the heading. The back button returns to the earlier search.
+- [x] A search or maker without levels shows **No levels found.**, and **Show all levels** leads back to the whole list.
+- [x] Without levels, the page shows **There are no levels yet.** and a link to how to submit one.
+- [x] The count is right for 0, 1 and 2 levels shown.
+- [x] **Download** saves `<name>.json`, byte for byte the submitted level.
+- [x] **Copy JSON** puts the text of the level on the clipboard and says **Copied**. If the request or the clipboard fails, the message appears.
+- [x] A maker's folder with HTML in its name shows up as plain text.
+- [x] Without JavaScript, all levels are listed and can be downloaded.
+- [x] At 320 pixels wide nothing overflows, also with a name of 64 characters. Both themes are readable.
+- [x] Everything can be reached and used with the keyboard.
 
 Online:
 
 - [ ] After a push to `develop`, the page and the endpoint work on GitHub Pages, and a script on another origin can load the index and a level.
-- [ ] The README explains how to submit a level, and no longer says that it isn't possible yet.
+- [x] The README explains how to submit a level, and no longer says that it isn't possible yet.
