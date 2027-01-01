@@ -193,3 +193,5 @@ Node runs these files itself, so imports of our own files end in `.ts`, types ar
 
 - **Core:** `.gitignore` now ignores `node_modules/` in every folder, because Vitest writes its cache to `site/node_modules/.vite/`.
 - **D:** the check also rejects if the host lists the same path twice, because a page that shifts while listing could hide a file.
+- **Integration:** this repository uses SHA-256 for its Git objects, and the scratch repository SHA-1, so the feature branch couldn't be pushed there as it is. Its history was converted with `git fast-export`, which gives the same files under other commit ids. Listing files and reading a blob through the API was also tried on this repository.
+- **Integration:** the walk-through used branches in the scratch repository, not a fork.

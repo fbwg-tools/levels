@@ -147,39 +147,39 @@ How the plan reads this spec where it left room:
 
 The validator:
 
-- [ ] The [minimal level](https://github.com/fbwg-tools/docs/blob/develop/examples/minimal-level.json) from the docs has no problems.
-- [ ] A level with its tilesets in another order and with other `firstgid`s has no problems.
-- [ ] For each code in the table, a level with only that mistake gives exactly that code and severity.
-- [ ] A level without a spawn for Fireboy and a door for Watergirl gives two `character` problems, which name them.
-- [ ] A level that lacks a door and has a portal without a partner gives both problems.
-- [ ] `Ground` data that is one number short or one too long gives `ground-size`. Exactly `width × height` doesn't.
-- [ ] One or three portals with the same `portalId` give `portal-pair`. Two don't, with `properties` in either form. Two portals without a `portalId` don't either.
-- [ ] A pool of 2 tiles gives `narrow-pool`. One of 3 doesn't.
-- [ ] A fairy gives no problem.
-- [ ] JSON that is `null`, a list or a number gives `not-a-level`, and doesn't crash the validator.
-- [ ] Layers, tilesets or objects of an unexpected type give problems, and don't crash the validator.
-- [ ] A file of 1,000,000 bytes is checked. One of 1,000,001 bytes gives `too-large`.
-- [ ] Names of 1 and 64 characters are allowed. An empty name, 65 characters, `Château`, `a.b`, and a space at the start or end give `name`.
-- [ ] `level/Sam.json`, `level/Sam/a/b.json`, `level/Sam/a.txt` and a symbolic link give `path`.
+- [x] The [minimal level](https://github.com/fbwg-tools/docs/blob/develop/examples/minimal-level.json) from the docs has no problems.
+- [x] A level with its tilesets in another order and with other `firstgid`s has no problems.
+- [x] For each code in the table, a level with only that mistake gives exactly that code and severity.
+- [x] A level without a spawn for Fireboy and a door for Watergirl gives two `character` problems, which name them.
+- [x] A level that lacks a door and has a portal without a partner gives both problems.
+- [x] `Ground` data that is one number short or one too long gives `ground-size`. Exactly `width × height` doesn't.
+- [x] One or three portals with the same `portalId` give `portal-pair`. Two don't, with `properties` in either form. Two portals without a `portalId` don't either.
+- [x] A pool of 2 tiles gives `narrow-pool`. One of 3 doesn't.
+- [x] A fairy gives no problem.
+- [x] JSON that is `null`, a list or a number gives `not-a-level`, and doesn't crash the validator.
+- [x] Layers, tilesets or objects of an unexpected type give problems, and don't crash the validator.
+- [x] A file of 1,000,000 bytes is checked. One of 1,000,001 bytes gives `too-large`.
+- [x] Names of 1 and 64 characters are allowed. An empty name, 65 characters, `Château`, `a.b`, and a space at the start or end give `name`.
+- [x] `level/Sam.json`, `level/Sam/a/b.json`, `level/Sam/a.txt` and a symbolic link give `path`.
 
 The command:
 
-- [ ] `notch run validate` succeeds without levels, and with levels that only have warnings.
-- [ ] It fails if one level has an error, and prints the file and the message.
-- [ ] CI runs it on every push and pull request.
+- [x] `notch run validate` succeeds without levels, and with levels that only have warnings.
+- [x] It fails if one level has an error, and prints the file and the message.
+- [x] CI runs it on every push and pull request.
 
 Pull requests:
 
-- [ ] One that adds, updates, renames or deletes only valid levels of the author is approved, with a green check.
-- [ ] One with an invalid level isn't approved. Its check is red, and one comment lists every problem per file.
-- [ ] One with a level in another maker's folder, or with the author's name in other capitals, gives `owner` and isn't approved. So does deleting another maker's level, or renaming it into the author's folder.
-- [ ] One that changes a valid level and `README.md` isn't approved, and its check is green.
-- [ ] One without levels gets no comment and no approval, and its check is green.
-- [ ] One with 100 valid levels is approved. One with 101 isn't.
-- [ ] A push to an approved pull request dismisses the approval. If the levels are still valid, it is approved again.
-- [ ] One whose target branch is changed to `develop` is checked.
-- [ ] After several pushes there is still one comment, which describes the last one.
-- [ ] A level name or a value in a level with Markdown, HTML or an `@mention` shows up as plain text in the comment.
-- [ ] A run for a commit that is no longer the last one doesn't approve.
-- [ ] If the GitHub API fails, the check is red, and nothing is approved.
-- [ ] If Actions may not approve, the check fails and names the setting.
+- [x] One that adds, updates, renames or deletes only valid levels of the author is approved, with a green check.
+- [x] One with an invalid level isn't approved. Its check is red, and one comment lists every problem per file.
+- [x] One with a level in another maker's folder, or with the author's name in other capitals, gives `owner` and isn't approved. So does deleting another maker's level, or renaming it into the author's folder.
+- [x] One that changes a valid level and `README.md` isn't approved, and its check is green.
+- [x] One without levels gets no comment and no approval, and its check is green.
+- [x] One with 100 valid levels is approved. One with 101 isn't.
+- [x] A push to an approved pull request dismisses the approval. If the levels are still valid, it is approved again.
+- [x] One whose target branch is changed to `develop` is checked.
+- [x] After several pushes there is still one comment, which describes the last one.
+- [x] A level name or a value in a level with Markdown, HTML or an `@mention` shows up as plain text in the comment.
+- [x] A run for a commit that is no longer the last one doesn't approve.
+- [x] If the GitHub API fails, the check is red, and nothing is approved.
+- [x] If Actions may not approve, the check fails and names the setting.
