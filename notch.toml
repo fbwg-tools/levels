@@ -48,4 +48,4 @@ command = "npx prettier --write ."
 
 [targets.clean]
 description = "Remove build output and caches"
-command = "rm -rf dist node_modules/.vite .notch site/.notch"
+command = "rm -rf dist node_modules/.vite site/node_modules/.vite site/node_modules/.vite-temp .notch site/.notch"
