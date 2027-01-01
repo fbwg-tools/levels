@@ -187,7 +187,7 @@ Node runs these files itself, so imports of our own files end in `.ts`, types ar
     - "Pull requests": one case per criterion in `submission.test.ts`, with real levels, the real comment and several runs in a row against the same fake.
     - Safety: read the workflow once more against each point under Safety in the spec.
     - On GitHub itself: `pull_request_target` uses the workflow on the default branch, so this can't run on the feature's own pull request. Use the scratch repository `mosskernel/fwbg-levels-test`, which the user made for this and which may approve pull requests. Push the feature branch there as `develop`, and make that the default branch. It has no `RELEASE_TOKEN`, so ignore failures of the release workflows. Open a pull request there and walk through valid, broken, fixed, a changed `README.md`, a value with Markdown and a mention, a pull request whose target is changed to `develop`, and the setting off. Turn the setting back on afterwards. Look at the comment, check and approval each time.
-- [ ] Done
+- [x] Done
 
 ## Deviations
 
