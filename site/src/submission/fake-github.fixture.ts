@@ -4,10 +4,15 @@ import type { IncomingMessage, Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
 const BOT = 'github-actions[bot]';
+
 const DEFAULT_PAGE_SIZE = 30;
+
 const MAX_PAGE_SIZE = 100;
+
 const MAX_LISTED_FILES = 3000;
+
 const MAX_COMMENT_LENGTH = 65_536;
+
 const BASE64_LINE = /.{1,60}/g;
 
 /** The endpoints that the fake answers, below `/repos/<owner>/<name>`. */
@@ -63,34 +68,34 @@ interface Answer {
  * It keeps its state between requests, and a test may read and change that at any time.
  */
 export class FakeGitHub {
+    /** What `GITHUB_REPOSITORY` has to be. */
     readonly repository = 'fbwg-tools/levels';
+    /** The only pull request there is. Any other number is not found. */
     readonly pullRequestNumber = 7;
     /** Requests with another token are refused. */
     readonly token = 'fake-token-that-must-stay-secret';
 
-    /** What `GITHUB_REPOSITORY` has to be. */
+    /** Who opened the pull request. */
     author = 'Sam';
-    /** The only pull request there is. Any other number is not found. */
+    /** The target branch. Changing it leaves the changed files as they were pushed. */
     baseRef = 'develop';
     /** Whether the repository setting that lets Actions approve is on. */
     canApprove = true;
     /** Whether GitHub says that it left out a part of every tree. */
-    /** Who opened the pull request. */
     isTreeTruncated = false;
-    /** The target branch. Changing it leaves the changed files as they were pushed. */
     /** Overrides the number of changed files that the pull request says it has. */
     changedFileCount: number | undefined;
     /** Runs before each request is answered, for example to push in the middle of a check. */
     onRequest: ((endpoint: FakeEndpoint) => void) | undefined;
 
+    /** Every review, from old to new, also by others and dismissed ones. */
     readonly reviews: FakeReview[] = [];
+    /** Every comment that isn't deleted, from old to new, also by others. */
     readonly comments: FakeComment[] = [];
 
     #headSha = '';
     #changes: readonly FakeChange[] = [];
-    /** Every review, from old to new, also by others and dismissed ones. */
     #nextId = 1;
-    /** Every comment that isn't deleted, from old to new, also by others. */
     readonly #trees = new Map<string, readonly FakeFile[]>();
     readonly #blobs = new Map<string, Uint8Array>();
     readonly #answers = new Map<FakeEndpoint, Answer>();
@@ -116,12 +121,12 @@ export class FakeGitHub {
         return github;
     }
 
+    /** Stops listening, and closes connections that are still open. */
     async stop(): Promise<void> {
         await new Promise<void>((resolve) => {
             this.#server.close(() => resolve());
             this.#server.closeAllConnections();
         });
-    /** Stops listening, and closes connections that are still open. */
     }
 
     /** What `GITHUB_API_URL` has to be. */
@@ -132,12 +137,12 @@ export class FakeGitHub {
         return `http://127.0.0.1:${port}`;
     }
 
+    /** The last commit that was pushed to the pull request. */
     get headSha(): string {
         return this.#headSha;
     }
 
     /** The reviews by the bot that approve and aren't dismissed. */
-    /** The last commit that was pushed to the pull request. */
     get approvals(): readonly FakeReview[] {
         return this.reviews.filter(({ author, state }) => author === BOT && state === 'APPROVED');
     }
@@ -154,12 +159,18 @@ export class FakeGitHub {
     push(changes: readonly FakeChange[]): string {
         const files = new Map(this.#trees.get(this.baseRef)?.map((file) => [file.path, file]));
         for (const change of changes) {
-            if (change.status === 'removed') files.delete(change.path);
-            if (change.status === 'renamed') files.delete(change.previousPath);
+            if (change.status === 'removed') {
+                files.delete(change.path);
+            }
+            if (change.status === 'renamed') {
+                files.delete(change.previousPath);
+            }
         }
 
         for (const change of changes) {
-            if (change.status !== 'removed') files.set(change.path, change);
+            if (change.status !== 'removed') {
+                files.set(change.path, change);
+            }
         }
 
         this.#headSha = randomBytes(20).toString('hex');
@@ -169,6 +180,7 @@ export class FakeGitHub {
         return this.#headSha;
     }
 
+    /** Adds a review as if someone wrote it on GitHub, by default of the last commit. */
     addReview(author: string, state: FakeReview['state'], commitSha = this.#headSha): FakeReview {
         const review = { id: this.#nextId++, author, state, commitSha };
         this.reviews.push(review);
@@ -176,11 +188,11 @@ export class FakeGitHub {
         return review;
     }
 
+    /** Adds a comment as if someone wrote it on GitHub. */
     addComment(author: string | null, body: string): FakeComment {
         const comment = { id: this.#nextId++, author, body };
         this.comments.push(comment);
 
-    /** Adds a review as if someone wrote it on GitHub, by default of the last commit. */
         return comment;
     }
 
@@ -188,7 +200,6 @@ export class FakeGitHub {
     fail(endpoint: FakeEndpoint, status = 500): void {
         this.answer(endpoint, status, { message: 'Told to fail', status: String(status) });
     }
-    /** Adds a comment as if someone wrote it on GitHub. */
 
     /** Makes an endpoint give a fixed answer, without doing anything, until `restore`. */
     answer(endpoint: FakeEndpoint, status: number, body: unknown): void {

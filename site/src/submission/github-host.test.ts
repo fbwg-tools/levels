@@ -10,6 +10,7 @@ import type { PullRequestHost } from './pull-request-host.ts';
 const BOT = 'github-actions[bot]';
 
 let github: FakeGitHub;
+
 let host: PullRequestHost;
 
 beforeEach(async () => {
@@ -306,7 +307,9 @@ describe('a failure', () => {
         let requests = 0;
         github.onRequest = (endpoint) => {
             requests++;
-            if (requests === 2) github.fail(endpoint);
+            if (requests === 2) {
+                github.fail(endpoint);
+            }
         };
 
         await expect(host.listChangedFiles()).rejects.toThrow('500');

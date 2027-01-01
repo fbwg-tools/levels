@@ -91,7 +91,9 @@ function renderSections(
         return true;
     };
 
-    if (addProblems('error')) addProblems('warning');
+    if (addProblems('error')) {
+        addProblems('warning');
+    }
 
     return {
         sections: reports.flatMap((report) => {

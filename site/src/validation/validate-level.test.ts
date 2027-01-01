@@ -6,6 +6,7 @@ import type { Problem, ProblemCode } from './problem.ts';
 import { validateLevel } from './validate-level.ts';
 
 type Level = ReturnType<typeof createMinimalLevel>;
+
 type LevelObject = Level['layers'][1]['objects'][number];
 
 const FLIPPED_HORIZONTALLY = 2 ** 31;
@@ -77,7 +78,9 @@ describe('a level without problems', () => {
             level.layers[0].data = level.layers[0].data.map((gid) => (gid === 0 ? 0 : gid + 99));
             level.layers[1].objects.forEach((object) => (object.gid = (object.gid ?? 0) + 1));
             level.layers[2].objects.forEach((object) => {
-                if (object.gid !== undefined) object.gid -= 23;
+                if (object.gid !== undefined) {
+                    object.gid -= 23;
+                }
             });
         });
 
@@ -104,7 +107,9 @@ describe('a level without problems', () => {
         const problems = validateChanged((level) => {
             level.tilesets[2].firstgid = 25;
             level.layers[2].objects.forEach((object) => {
-                if (object.gid !== undefined) object.gid++;
+                if (object.gid !== undefined) {
+                    object.gid++;
+                }
             });
             level.layers[1].objects.push(createObject(9, { gid: 24 }));
         });
@@ -405,8 +410,11 @@ describe('narrow-pool', () => {
         ['goo', 8],
         ['frozen water', 15],
     ])('is given for 1 or 2 tiles of %s, but not for 3', (liquid, gid) => {
-        const place = (count: number) =>
-            validateChanged((level) => setTiles(level, 4, 11, Array<number>(count).fill(gid)));
+        const place = (count: number) => {
+            const tiles = Array.from({ length: count }, () => gid);
+
+            return validateChanged((level) => setTiles(level, 4, 11, tiles));
+        };
 
         // The minimal level has a pool from column 8, which these don't touch
         expectOnly(place(1), 'narrow-pool', liquid, 'column 4, row 11');
@@ -581,7 +589,9 @@ describe('any input', () => {
         });
 
         expect(problems.length).toBeGreaterThan(1);
-        for (const { code, severity } of problems) expect(severity).toBe(PROBLEM_SEVERITIES[code]);
+        for (const { code, severity } of problems) {
+            expect(severity).toBe(PROBLEM_SEVERITIES[code]);
+        }
     });
 
     test('shows values from the level only in a code span', () => {
@@ -619,7 +629,9 @@ describe('any input', () => {
             level.width = count;
             level.height = 1;
             level.layers[0].data = Array.from({ length: count }, (_, index) => 1000 + index);
-            for (let id = 0; id < count; id++) level.layers[2].objects.push(createObject(id, { type: `type ${id}` }));
+            for (let id = 0; id < count; id++) {
+                level.layers[2].objects.push(createObject(id, { type: `type ${id}` }));
+            }
             (level.tilesets as unknown[]).push(
                 ...Array.from({ length: 30_000 }, (_, index) => ({ firstgid: 1000 + 5 * index })),
             );

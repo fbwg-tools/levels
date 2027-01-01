@@ -9,11 +9,15 @@ import type { FakeChange, FakeEndpoint } from './fake-github.fixture.ts';
 const MAIN_PATH = join(import.meta.dirname, 'main.ts');
 
 const VALID = createChangedLevel(() => {});
+
 const WITHOUT_DOOR = createChangedLevel((level) => level.layers[1].objects.splice(3, 1));
+
 const WITH_UNKNOWN_TYPE = createChangedLevel((level) => addObject(level, { type: 'pusher' }));
 
 const APPROVED = 'The levels in this pull request are valid.';
+
 const INVALID = 'This pull request has errors';
+
 const NEEDS_A_LOOK = 'a maintainer has to look';
 
 type Level = ReturnType<typeof createMinimalLevel>;
@@ -305,7 +309,9 @@ describe('a check that is outdated or fails', () => {
     test('approves nothing if there is a push during the check', async () => {
         github.push([added('level/Sam/Tower.json')]);
         github.onRequest = (endpoint) => {
-            if (endpoint === 'GET blob') github.push([added('level/Sam/Tower.json', '{')]);
+            if (endpoint === 'GET blob') {
+                github.push([added('level/Sam/Tower.json', '{')]);
+            }
         };
 
         const result = await runCheck();

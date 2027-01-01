@@ -36,7 +36,9 @@ try {
     const verdict = await checkPullRequest(createGitHubHost(readOptions()));
 
     console.log(SUMMARIES[verdict]);
-    if (verdict === 'invalid') process.exitCode = 1;
+    if (verdict === 'invalid') {
+        process.exitCode = 1;
+    }
 } catch (error) {
     // Says nothing about the levels, because the check didn't get that far
     console.error(`The check failed: ${error instanceof Error ? error.message : String(error)}`);

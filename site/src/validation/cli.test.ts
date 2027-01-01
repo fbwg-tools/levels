@@ -7,7 +7,9 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { createMinimalLevel, encodeLevel } from './minimal-level.fixture.ts';
 
 const CLI_PATH = join(import.meta.dirname, 'cli.ts');
+
 const REPOSITORY_ROOT = join(import.meta.dirname, '../../..');
+
 const VALID_CONTENT = encodeLevel(createMinimalLevel());
 
 /** What GitHub Actions would run as a command if it was in the output of CI. The old form works anywhere in a line. */

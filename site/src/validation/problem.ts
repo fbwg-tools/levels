@@ -94,7 +94,10 @@ function stringifyStart(value: unknown, limit: number): string {
 
     for (const [key, item] of Object.entries(value)) {
         text += separator;
-        if (!isList) text += `${stringifyStart(key, limit)}:`;
+        if (!isList) {
+            text += `${stringifyStart(key, limit)}:`;
+        }
+
         if (text.length > limit) return text;
 
         text += stringifyStart(item, limit - text.length);

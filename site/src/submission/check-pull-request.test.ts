@@ -6,7 +6,9 @@ import { ApprovalNotAllowedError } from './pull-request-host.ts';
 import type { ChangedFile, PullRequest, PullRequestHost, TreeFile } from './pull-request-host.ts';
 
 const LEVEL = encodeLevel(createMinimalLevel());
+
 const LEVEL_SHA = 'blob-of-a-valid-level';
+
 const EARLIER_COMMENT = 'The result of an earlier push';
 
 /** A pull request by Sam into `develop`, held in memory. */
@@ -32,7 +34,9 @@ class InMemoryHost implements PullRequestHost {
 
         const headPaths = new Set(basePaths);
         for (const { path, isRemoved, previousPath } of changedFiles) {
-            if (previousPath !== undefined) headPaths.delete(previousPath);
+            if (previousPath !== undefined) {
+                headPaths.delete(previousPath);
+            }
 
             if (isRemoved) {
                 headPaths.delete(path);

@@ -36,7 +36,9 @@ export async function checkPullRequest(host: PullRequestHost): Promise<Verdict> 
     }
 
     await host.setComment(verdict === 'no-levels' ? undefined : renderComment(verdict, reports));
-    if (verdict === 'approved') await host.approve(pullRequest.headSha);
+    if (verdict === 'approved') {
+        await host.approve(pullRequest.headSha);
+    }
 
     return verdict;
 }
@@ -69,9 +71,14 @@ function splitRenames(files: readonly ChangedFile[]): ChangedPaths {
 
     const deleted = new Set<string>();
     for (const { path, isRemoved, previousPath } of files) {
-        if (isRemoved) deleted.add(path);
+        if (isRemoved) {
+            deleted.add(path);
+        }
+
         // Another file can have taken the old path
-        if (previousPath !== undefined && !present.has(previousPath)) deleted.add(previousPath);
+        if (previousPath !== undefined && !present.has(previousPath)) {
+            deleted.add(previousPath);
+        }
     }
 
     return { deleted, present };

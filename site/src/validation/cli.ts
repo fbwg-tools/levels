@@ -89,7 +89,9 @@ try {
     const reports = await checkLevels(process.argv[2] ?? REPOSITORY_ROOT);
 
     console.log(renderReports(reports));
-    if (reports.some(({ problems }) => hasErrors(problems))) process.exitCode = 1;
+    if (reports.some(({ problems }) => hasErrors(problems))) {
+        process.exitCode = 1;
+    }
 } catch (error) {
     // The message of a file system error holds the path
     console.error(`The check failed: ${quote(error instanceof Error ? error.message : String(error))}`);
