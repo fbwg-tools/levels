@@ -28,4 +28,4 @@ jobs:
               with:
                   notch-version: ${{ steps.notch.outputs.version }}
             # --force never trusts an earlier result, and --keep-going reports every failure.
-            - run: notch run -j auto --keep-going --force lint build test
+            - run: notch run -j auto --keep-going --force lint build test validate

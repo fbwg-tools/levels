@@ -1,0 +1,43 @@
+name: Validate levels
+
+# Checks the levels in a pull request, and comments on and approves it.
+#
+# pull_request_target gives this a token that can write, also for a pull request
+# from a fork, which is untrusted. So this runs only code from develop, and that
+# code reads the pull request as data through the API. Never check out, install
+# or run anything from the pull request here, and never put text from the event
+# in a command.
+
+on:
+    pull_request_target:
+        branches: [develop]
+        # An edit can change the target branch to develop. Other edits run too,
+        # because a skipped check would replace a red one.
+        types: [opened, reopened, synchronize, edited]
+
+permissions:
+    contents: read
+    pull-requests: write
+
+concurrency:
+    group: validate-levels-${{ github.event.pull_request.number }}
+    cancel-in-progress: true
+
+jobs:
+    validate:
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: develop
+                  persist-credentials: false
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 26
+                  package-manager-cache: false
+            # Node runs the TypeScript itself, so there is nothing to install
+            - run: node site/src/submission/main.ts
+              env:
+                  GITHUB_TOKEN: ${{ github.token }}
+                  PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}

@@ -15,7 +15,11 @@ command = "npx vite build --config site/vite.config.ts"
 
 [targets.test]
 description = "Run every test"
-command = "npx vitest run --config site/vite.config.ts --passWithNoTests"
+command = "npx vitest run --config site/vite.config.ts"
+
+[targets.validate]
+description = "Check every level in level/"
+command = "node site/src/validation/cli.ts"
 
 [targets.lint]
 description = "Check the types, the code, the formatting and the Markdown"
@@ -44,4 +48,4 @@ command = "npx prettier --write ."
 
 [targets.clean]
 description = "Remove build output and caches"
-command = "rm -rf dist node_modules/.vite .notch site/.notch"
+command = "rm -rf dist node_modules/.vite site/node_modules/.vite site/node_modules/.vite-temp .notch site/.notch"
