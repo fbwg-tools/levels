@@ -1,6 +1,6 @@
 # 0002. Level browser and endpoint
 
-- **Status:** Accepted
+- **Status:** Implemented
 - **Date:** 2027-01-01
 
 ## Problem
@@ -113,7 +113,7 @@ Flows:
 - **Searching** filters on every key press, and keeps `q` in the URL up to date without adding to the browser's history.
 - **Clicking a maker** opens the page with only `maker`, so the search is cleared and the back button returns to it.
 - **Download** saves the level as `<name>.json`.
-- **Copy JSON** loads the level and puts its text on the clipboard. The button says **Copied** for 2 seconds. If loading or copying fails, **Couldn't copy. Download the level instead.** appears next to it.
+- **Copy JSON** loads the level and puts its text on the clipboard. The button says **Copied** for 2 seconds. If loading or copying fails, **Couldn't copy. Download the level instead.** appears below the buttons.
 
 Without JavaScript, the whole list and the downloads still work. The search box and the copy buttons are hidden.
 
@@ -131,7 +131,7 @@ The look is free to choose while building, without images, fonts or other files 
 - **"Maker", not "creator"**, as in the rest of the repository.
 - **Submissions open with this feature.** The README said to wait for the site, so it stops saying that levels can't be submitted yet.
 
-How the plan reads this spec where it left room:
+Choices made while planning and building, where the spec left room:
 
 - **A missing `level/` can't be read**, so the build fails. `validate` still accepts it.
 - **Sorting compares character by character**, so _Level 10_ comes before _Level 2_. Makers that differ only in capitals are in a fixed order.
@@ -143,6 +143,9 @@ How the plan reads this spec where it left room:
 - **Without JavaScript, `q` and `maker` do nothing.** The page is a static file, so it always holds the whole list.
 - **The copied text has no byte order mark**, because it is the text of the level, not its bytes.
 - **Only the build prints the levels that are left out.** The dev server leaves them out silently, and `notch run validate` tells why.
+- **The copy error is below the buttons**, not next to them, because it doesn't fit beside them on a phone.
+- **Only the last click on a copy button decides what it shows**, so an older request that fails late can't replace **Copied**. The 2 seconds start again when the second copy succeeds.
+- **`__VITE_` in a name is written as `&#95;_VITE_` in the page**, because Vite replaces its own markers even after the last HTML hook, which would make the build fail. Browsers show the same name.
 
 ## Acceptance criteria
 
