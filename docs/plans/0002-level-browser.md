@@ -189,7 +189,7 @@ Without levels it is only this, so there is no `#levels` for the scripts to find
         8. Look at a name of 64 characters and a maker with HTML at 320 pixels, in both themes.
         9. Build without levels. **There are no levels yet.** shows with its link, without a search box or count.
     - **Online criterion:** only possible after the merge. Once the deployment is done, open the page, and load the index and a level with `fetch` from a page on another origin. Leave this criterion unticked until then, and say so in the pull request.
-- [ ] Done
+- [x] Done
 
 ## Deviations
 
