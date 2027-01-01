@@ -53,7 +53,10 @@ function filterLevels(levels: readonly ListedLevel[], text: string, maker: strin
         const matches = (!maker || isSameMaker(level.maker, maker)) && matchesWords(level, words);
 
         level.item.hidden = !matches;
-        if (matches) shown++;
+
+        if (matches) {
+            shown++;
+        }
     }
 
     showCount(shown);
@@ -78,7 +81,9 @@ function showCount(shown: number): void {
     const text = `${shown} ${shown === 1 ? 'level' : 'levels'}`;
 
     // Screen readers may announce the same text again if it is set again
-    if (count.textContent !== text) count.textContent = text;
+    if (count.textContent !== text) {
+        count.textContent = text;
+    }
 }
 
 /** Puts the text in the URL without adding to the history, and keeps everything else in it. */

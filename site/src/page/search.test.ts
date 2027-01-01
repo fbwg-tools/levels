@@ -7,6 +7,7 @@ import { renderLevels } from '../publishing/render-levels.ts';
 import { setUpSearch } from './search.ts';
 
 const LEVELS = [createLevel('Alex', 'Ice Cave'), createLevel('Sam', 'Lava Maze'), createLevel('Sam', 'Tower')];
+
 const ALL_NAMES = ['Ice Cave', 'Lava Maze', 'Tower'];
 
 function createLevel(maker: string, name: string): PublishedLevel {

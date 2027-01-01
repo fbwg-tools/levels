@@ -6,15 +6,20 @@ import { renderLevels } from '../publishing/render-levels.ts';
 import { setUpCopyButtons } from './copy-level.ts';
 
 const FAILURE = "Couldn't copy. Download the level instead.";
+
 const LAVA_MAZE = '{ "name": "Lava Maze é" }\n';
+
 const ICE_CAVE = '{ "name": "Ice Cave" }\n';
 
 /** The files that are online, by URL. */
-const files = new Map<string, string>();
+let files: Map<string, string>;
 
 let isOnline: boolean;
+
 let clipboardText: string;
+
 let isClipboardAllowed: boolean;
+
 let isClicking: boolean;
 
 /** Holds back every response until it resolves. */
@@ -29,7 +34,7 @@ class FakeClipboardItem {
 }
 
 /** Like Safari, only accepts a write during the click itself. */
-const fakeClipboard = {
+const FAKE_CLIPBOARD = {
     async write([item]: readonly FakeClipboardItem[]): Promise<void> {
         const isAllowed = isClipboardAllowed && isClicking;
         const blob = await item?.data['text/plain'];
@@ -62,7 +67,7 @@ function readBlob(blob: Blob): Promise<string> {
     });
 }
 
-function setClipboard(clipboard: typeof fakeClipboard | undefined): void {
+function setClipboard(clipboard: typeof FAKE_CLIPBOARD | undefined): void {
     Object.defineProperty(navigator, 'clipboard', { value: clipboard, configurable: true });
 }
 
@@ -118,7 +123,7 @@ beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     vi.stubGlobal('fetch', fakeFetch);
     vi.stubGlobal('ClipboardItem', FakeClipboardItem);
-    setClipboard(fakeClipboard);
+    setClipboard(FAKE_CLIPBOARD);
 
     isOnline = true;
     clipboardText = 'something else';
@@ -126,7 +131,7 @@ beforeEach(() => {
     isClicking = false;
     connection = Promise.resolve();
 
-    files.clear();
+    files = new Map();
     putOnline('Sam', 'Lava Maze', LAVA_MAZE);
     putOnline('Alex', 'Ice Cave', ICE_CAVE);
 

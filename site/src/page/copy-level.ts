@@ -1,6 +1,9 @@
 const COPY_TEXT = 'Copy JSON';
+
 const COPIED_TEXT = 'Copied';
+
 const COPIED_DURATION_MS = 2000;
+
 const FAILURE_TEXT = "Couldn't copy. Download the level instead.";
 
 /** Shows the copy buttons, and lets each put the JSON of its level on the clipboard. */

@@ -25,6 +25,7 @@ const VITE_REFERENCE_NAME = `a__VITE_ASSET__${'b'.repeat(22)}__c`;
 const WORKFLOW_COMMAND = /^\s*::|##\[/m;
 
 let root: string;
+
 let outDir: string;
 
 beforeEach(async () => {
