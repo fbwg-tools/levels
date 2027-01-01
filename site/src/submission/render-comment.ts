@@ -54,7 +54,10 @@ function countProblems(reports: readonly FileReport[], severity: Severity): numb
 function renderLeftOutNote(count: number): string {
     const subject = count === 1 ? '1 more problem is' : `${count} more problems are`;
 
-    return `**${subject} left out, because this comment would be too long.** \`notch run validate\` lists them all.`;
+    return (
+        `**${subject} left out, because this comment would be too long.** ` +
+        '`notch run validate` lists every problem inside the levels.'
+    );
 }
 
 /** Gives a section per file with as many problems as fit: first the errors of every file, then the warnings. */

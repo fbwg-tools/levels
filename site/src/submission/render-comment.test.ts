@@ -108,7 +108,7 @@ describe('untrusted text', () => {
     });
 
     test('that went through quote stays as it is', () => {
-        const message = `The type ${quote(HOSTILE)} is not ${quote('a'.repeat(201))}, ${quote('@sam')}.`;
+        const message = `The type ${quote(HOSTILE)} is not ${quote('a'.repeat(201))}, ${quote('@sam')}, ${quote('##[error]')}.`;
 
         expect(renderMessage(message)).toBe(message);
     });
@@ -170,7 +170,8 @@ describe('a comment that is too long', () => {
         expect(comment.length).toBeGreaterThan(MAX_LENGTH - 200);
         expect(countLines(comment, '- ')).toBe(shown);
         expect(countLeftOut(comment)).toBe(5000 - shown);
-        expect(comment).toContain('`notch run validate`');
+        // It can't check the owner, so it doesn't list every problem of a pull request
+        expect(comment).toContain('`notch run validate` lists every problem inside the levels.');
     });
 
     test('leaves out warnings before errors, also those of an earlier file', () => {
