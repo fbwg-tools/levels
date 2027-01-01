@@ -2,14 +2,28 @@
 
 Custom levels for _Fireboy & Watergirl: Elements_ and _Fireboy & Watergirl: Fairy Tales_, made by players. You can play them with the [FBWG mod](https://github.com/fbwg-tools/mod).
 
-**You can't submit levels yet.** The checks, the level browser and the JSON endpoint for the mod are still being built. This is how it will work:
+**[Find a level on the site](https://fbwg-tools.github.io/levels/)**, where you can search by name or maker.
+
+This is a fan project. It is not connected to the makers of the games.
+
+## Submit a level
 
 1. Make a level, for example with [FBWG-Editor](https://github.com/twboom/FBWG-Editor). See the [level format](https://github.com/fbwg-tools/docs/blob/develop/content/level-format.md).
 2. Fork this repository, and add the level as `level/<your GitHub username>/<level name>.json`.
-3. Open a pull request into `develop`. CI checks the level.
-4. Once it is merged, the level appears on the site.
+3. Open a pull request into `develop`. A check comments on whether the level is valid, and approves it if so.
+4. Once a maintainer has merged it, the level appears on the site within minutes.
 
-This is a fan project. It is not connected to the makers of the games.
+## Load levels from a program
+
+The site also has the levels as static JSON files, which the mod will use too. The index is at <https://fbwg-tools.github.io/levels/api/v1/levels.json>:
+
+```json
+{
+    "levels": [{ "name": "Lava Maze", "maker": "Sam", "url": "levels/Sam/Lava%20Maze.json" }]
+}
+```
+
+`url` is where the level itself is, relative to the URL of the index. The [spec](docs/specs/0002-level-browser.md#endpoint) says what you can rely on.
 
 ## Development
 
