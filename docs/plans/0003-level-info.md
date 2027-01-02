@@ -4,7 +4,7 @@
 
 - **Spec:** [0003](../specs/0003-level-info.md)
 - **Branch:** `feat/level-info`
-- **Status:** Approved
+- **Status:** In progress
 
 ## Tree
 
