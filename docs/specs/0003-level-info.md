@@ -1,6 +1,6 @@
 # 0003. Level info
 
-- **Status:** Accepted
+- **Status:** Implemented
 - **Date:** 2027-01-02
 
 ## Problem
