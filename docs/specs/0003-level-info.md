@@ -74,6 +74,11 @@ An entry in the index gets two new fields:
 - **The index links to the info files**, as it does to the levels, so that addresses stay out of the mod.
 - **Nothing new for levels that are gone.** A 404 already says it, as it does for the levels themselves.
 
+Choices made while planning, where the spec left room:
+
+- **The build hashes the same bytes that it publishes.** It reads each level once for the copy, the info file and the index, so the three always fit together, even if a file changes during the build.
+- **The dev server hashes again for every request.** It has no deployments, so if a level changes between two requests, the index and the info file can differ until the index is loaded again.
+
 ## Acceptance criteria
 
 - [ ] With levels of two makers, every index entry has `name`, `maker`, `url`, `infoUrl` and `sha256`. The first three are the same as before this feature.
