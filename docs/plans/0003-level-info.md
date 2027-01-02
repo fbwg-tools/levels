@@ -91,6 +91,6 @@ export function createInfoUrl(maker: string, name: string): string;
     - **Dev criterion:** run `notch run dev` with a temporary level. Request the index and its info file with `curl`, change a space in the level, and request both again: both give the new hash, equal to `sha256sum` of the file. Request the info file of an unknown level, which gives a 404. Remove the temporary level.
     - **Documentation criterion:** read the README example next to the real output of the build, and follow the link in spec 0002.
     - **Online criterion:** only possible after the merge. Once the deployment is done, load an info file and its level with `fetch` from a page on another origin, and compare the hashes. Leave this criterion unticked until then, and say so in the pull request.
-- [ ] Done
+- [x] Done
 
 ## Deviations
