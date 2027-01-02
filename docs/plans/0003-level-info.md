@@ -70,7 +70,7 @@ export function createInfoUrl(maker: string, name: string): string;
         - a maker with HTML in their name has an info file at the address in `infoUrl`;
         - the dev server serves an info file as JSON, gives the new hash in both places after a level changes, and a 404 after it is deleted. Add `/api/v1/info`, and the info paths of a missing level, of a broken level and of `LICENSE`, to the list of paths that give a 404.
 - **Verify:** `npx vitest run --config site/vite.config.ts publishing && notch run lint build`
-- [ ] Done
+- [x] Done
 
 ### B. The documentation describes the hash and the info file
 
@@ -81,7 +81,7 @@ export function createInfoUrl(maker: string, name: string): string;
     - `docs/specs/0002-level-browser.md`, section **Endpoint**: add one sentence that links to spec 0003 for the info files and the two fields it adds. Change nothing else there, since it records what that feature promised.
     - `ARCHITECTURE.md`: mention the info files and hashes at `published-level.ts`, at `write-endpoint.ts`, and in the step of the build flow that writes `api/v1/`. In the hazard about the promise to the mod, link to the contract of spec 0003 too. Leave the **Verified against** line to the integration.
 - **Verify:** `notch run lint`
-- [ ] Done
+- [x] Done
 
 ## Integration
 
