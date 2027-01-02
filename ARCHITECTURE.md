@@ -2,7 +2,7 @@
 
 # Architecture
 
-Verified against 0820955 on 2027-01-01.
+Verified against 5bc8244 on 2027-01-02.
 
 This repository holds the levels that players submit, and the code around them. All code is in `site/`: a validator that knows the rules for a level, a check that applies it to a pull request on GitHub, and the site, which is a page that lists the levels and an endpoint of static JSON files. Node runs the validator and the check as TypeScript, without a build. Vite builds the site, so there is no server.
 
@@ -25,9 +25,9 @@ The commands are in [AGENTS.md](AGENTS.md#commands).
 - [`site/src/publishing/`](site/src/publishing/): puts the levels in the page and the endpoint. Runs in Node, inside Vite. Depends on `validation/`.
     - [`levels-plugin.ts`](site/src/publishing/levels-plugin.ts): the Vite plugins, for the build and for the dev server.
     - [`read-levels.ts`](site/src/publishing/read-levels.ts): decides which levels are published, and sorts them.
-    - [`published-level.ts`](site/src/publishing/published-level.ts): a level as it is in the index.
+    - [`published-level.ts`](site/src/publishing/published-level.ts): a level as it is in the index, what its info file holds, and the URLs of both files.
     - [`render-levels.ts`](site/src/publishing/render-levels.ts): the HTML of the list, which the scripts and styles in `page/` rely on.
-    - [`write-endpoint.ts`](site/src/publishing/write-endpoint.ts): the index, and the copies of the levels.
+    - [`write-endpoint.ts`](site/src/publishing/write-endpoint.ts): the index, the copies of the levels, and their info files with the hashes.
 - [`site/src/page/`](site/src/page/): what runs in the browser. Only its tests use `publishing/`, for the HTML.
     - [`main.ts`](site/src/page/main.ts): the entry point, which starts the other two.
     - [`search.ts`](site/src/page/search.ts): filters the list, and keeps the search in the URL.
@@ -52,7 +52,7 @@ The commands are in [AGENTS.md](AGENTS.md#commands).
 1. [`deploy.yml`](.github/workflows/deploy.yml) runs `notch run build` on every push to `develop`.
 2. [`levels-plugin.ts`](site/src/publishing/levels-plugin.ts) lets [`read-levels.ts`](site/src/publishing/read-levels.ts) check every level again. One with an error is left out and printed, and doesn't stop the build.
 3. Vite bundles `page/`, and then [`render-levels.ts`](site/src/publishing/render-levels.ts) gives the list that replaces the placeholder in `index.html`.
-4. Once Vite has written `dist/`, [`write-endpoint.ts`](site/src/publishing/write-endpoint.ts) adds `api/v1/`: the index, and a copy of each level, byte for byte.
+4. Once Vite has written `dist/`, [`write-endpoint.ts`](site/src/publishing/write-endpoint.ts) adds `api/v1/`: a copy of each level, byte for byte, an info file with the SHA-256 of those bytes, and last the index, which has the same hashes.
 5. The workflow puts `dist/` on GitHub Pages.
 
 In the browser, the list is already in the page. The scripts only hide what doesn't match, and load a level when it is copied. `notch run dev` does the same as the build, but reads the levels again for every request.
@@ -69,7 +69,7 @@ In the browser, the list is already in the page. The scripts only hide what does
 
 ## Hazards
 
-- The fields and URLs below `api/v1/` are a promise to the mod. See [Endpoint](docs/specs/0002-level-browser.md#endpoint) before changing them.
+- The fields and URLs below `api/v1/` are a promise to the mod. See [Endpoint](docs/specs/0002-level-browser.md#endpoint) and the [contract of the info files](docs/specs/0003-level-info.md#contract) before changing them.
 - `validate-levels.yml` has a token that can write. It may never check out or run anything from the pull request. See [Safety](docs/specs/0001-level-validation.md#safety).
 - GitHub takes `pull_request_target` workflows from the default branch, and this one runs the code on `develop`. A pull request that changes the check is judged by the old one, so try changes in a separate repository.
 - Every push to `develop` deploys the site.

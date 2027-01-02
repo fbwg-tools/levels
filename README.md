@@ -19,11 +19,27 @@ The site also has the levels as static JSON files, which the mod will use too. T
 
 ```json
 {
-    "levels": [{ "name": "Lava Maze", "maker": "Sam", "url": "levels/Sam/Lava%20Maze.json" }]
+    "levels": [
+        {
+            "name": "Lava Maze",
+            "maker": "Sam",
+            "url": "levels/Sam/Lava%20Maze.json",
+            "infoUrl": "info/Sam/Lava%20Maze.json",
+            "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        }
+    ]
 }
 ```
 
 `url` is where the level itself is, relative to the URL of the index. The [spec](docs/specs/0002-level-browser.md#endpoint) says what you can rely on.
+
+`infoUrl` is where the info file of the level is, also relative to the URL of the index. It has the same `sha256`, so you can check one level without loading the whole index:
+
+```json
+{ "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" }
+```
+
+`sha256` is the SHA-256 of the exact bytes of the level file, and tells you whether a level changed since you downloaded it. Compare it with the hash of the bytes you downloaded, not with a hash you stored from the index, because a cached level can be older than the index. The [contract](docs/specs/0003-level-info.md#contract) has the details.
 
 ## Development
 

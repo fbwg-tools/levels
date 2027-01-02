@@ -71,6 +71,8 @@ The index:
 
 **What `v1` promises:** these fields keep their name, type and meaning. New fields may be added, and clients ignore the ones they don't know. Any other change gets a new version next to `v1`, which stays online and up to date.
 
+[Spec 0003](0003-level-info.md#contract) adds an info file for each level, and the fields `infoUrl` and `sha256` in the index.
+
 ### Page URL
 
 | Parameter | Meaning                                                          |

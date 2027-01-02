@@ -3,10 +3,20 @@ import type { Connect, Logger, Plugin } from 'vite';
 
 import { renderFileReport } from '../validation/check-level-folder.ts';
 import { API_FOLDER } from './published-level.ts';
+import type { IndexEntry, LevelInfo } from './published-level.ts';
 import { readLevels } from './read-levels.ts';
 import type { LevelSource } from './read-levels.ts';
 import { LEVELS_PLACEHOLDER, renderLevels } from './render-levels.ts';
-import { INDEX_PATH, getLevelPath, renderIndex, writeEndpoint } from './write-endpoint.ts';
+import {
+    INDEX_PATH,
+    createIndexEntry,
+    createLevelInfo,
+    getInfoPath,
+    getLevelPath,
+    renderIndex,
+    renderInfo,
+    writeEndpoint,
+} from './write-endpoint.ts';
 
 /** Publishes the levels in the `level/` folder of `root`, both in the page and as the endpoint. */
 export function createLevelsPlugins(root: string): Plugin[] {
@@ -87,11 +97,29 @@ async function readEndpointFile(root: string, url: string): Promise<string | Uin
     if (path === undefined) return undefined;
 
     const { sources } = await readLevels(root);
-    if (path === `/${INDEX_PATH}`) return renderIndex(sources);
+    if (path === `/${INDEX_PATH}`) return renderIndex(await readIndexEntries(sources));
 
-    const source = sources.find((candidate) => path === `/${getLevelPath(candidate)}`);
+    for (const source of sources) {
+        if (path === `/${getLevelPath(source)}`) return readFile(source.sourcePath);
+        if (path === `/${getInfoPath(source)}`) return renderInfo(await readLevelInfo(source));
+    }
 
-    return source && readFile(source.sourcePath);
+    return undefined;
+}
+
+async function readIndexEntries(sources: readonly LevelSource[]): Promise<IndexEntry[]> {
+    const entries: IndexEntry[] = [];
+
+    // One by one, so the content of only one level is in memory
+    for (const source of sources) {
+        entries.push(createIndexEntry(source, await readLevelInfo(source)));
+    }
+
+    return entries;
+}
+
+async function readLevelInfo({ sourcePath }: LevelSource): Promise<LevelInfo> {
+    return createLevelInfo(await readFile(sourcePath));
 }
 
 /** Decodes the path of a URL without its query, or gives nothing if that isn't possible. */
