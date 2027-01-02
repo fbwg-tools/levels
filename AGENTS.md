@@ -9,7 +9,7 @@ Follow CODING_STANDARDS.md for all code.
 - `level/<GitHub username>/<level name>.json`: the submitted levels. They belong to their makers, so don't edit or reformat them.
 - [site/](site/): all code, which is also everything that gets a Version.
 - [CODING_STANDARDS.md](CODING_STANDARDS.md): how to write TypeScript here.
-- `ARCHITECTURE.md`: the map of the code, once there is code to map.
+- [ARCHITECTURE.md](ARCHITECTURE.md): the map of the code.
 - `GLOSSARY.md`: the domain language, once there is one.
 - [docs/specs/](docs/specs/README.md): what each feature does and why.
 - [docs/adr/](docs/adr/README.md): architecture decisions.
@@ -35,13 +35,12 @@ The level format is described in [fbwg-tools/docs](https://github.com/fbwg-tools
 
 Run `make dev-setup` once per clone. After that, from the root:
 
-| Command            | Does                                                   |
-| ------------------ | ------------------------------------------------------ |
-| `notch run dev`    | runs the site locally with live reload                 |
-| `notch run build`  | builds the site into `dist/`                           |
-| `notch run test`   | runs every test                                        |
-| `notch run lint`   | checks the types, code, formatting, Markdown and links |
-| `notch run format` | formats everything                                     |
-| `notch run clean`  | removes build output and caches                        |
-
-The `test` Target passes without tests for now. Remove `--passWithNoTests` from `notch.toml` with the first test.
+| Command              | Does                                                   |
+| -------------------- | ------------------------------------------------------ |
+| `notch run dev`      | runs the site locally with live reload                 |
+| `notch run build`    | builds the site into `dist/`                           |
+| `notch run test`     | runs every test                                        |
+| `notch run validate` | checks every level in `level/`                         |
+| `notch run lint`     | checks the types, code, formatting, Markdown and links |
+| `notch run format`   | formats everything                                     |
+| `notch run clean`    | removes build output and caches                        |

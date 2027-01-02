@@ -1,4 +1,4 @@
 [project]
 name = "site"
-version = "0.0.0"
+version = "0.1.0"
 description = "The level browser, the JSON endpoint and the level validator"
