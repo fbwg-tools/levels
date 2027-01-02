@@ -41,7 +41,7 @@ export function createInfoUrl(maker: string, name: string): string;
 `createInfoUrl` is finished here, and encodes like `createLevelUrl`. Hashing doesn't belong in this file, because the tests of the page import it in jsdom.
 
 - **Verify:** `notch run lint test`. No existing test changes.
-- [ ] Done
+- [x] Done
 
 ## Tasks
 
