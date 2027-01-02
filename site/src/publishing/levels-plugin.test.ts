@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 
 import { createMinimalLevel, encodeLevel } from '../validation/minimal-level.fixture.ts';
 import { createLevelsPlugins } from './levels-plugin.ts';
+import type { IndexEntry } from './published-level.ts';
 
 const SITE_ROOT = join(import.meta.dirname, '../..');
 
@@ -23,6 +24,8 @@ const VITE_REFERENCE_NAME = `a__VITE_ASSET__${'b'.repeat(22)}__c`;
 
 /** What GitHub Actions would run as a command if it was in the output of CI. */
 const WORKFLOW_COMMAND = /^\s*::|##\[/m;
+
+const SHA256 = /^[0-9a-f]{64}$/;
 
 let root: string;
 
@@ -47,6 +50,11 @@ async function addFile(path: string, content: Uint8Array | string = VALID_CONTEN
 /** A valid level that differs from the others, so that two of them can't be mixed up. */
 function createContent(id: number): Uint8Array {
     return encodeLevel({ ...createMinimalLevel(), nextobjectid: 1000 + id });
+}
+
+/** Hashes with another implementation than the code under test. */
+async function hash(content: Uint8Array): Promise<string> {
+    return Buffer.from(await crypto.subtle.digest('SHA-256', new Uint8Array(content))).toString('hex');
 }
 
 function createWarningContent(): Uint8Array {
@@ -88,6 +96,15 @@ async function readIndex(): Promise<unknown> {
     return JSON.parse(await readFile(join(outDir, 'api/v1/levels.json'), 'utf8'));
 }
 
+async function readEntries(): Promise<IndexEntry[]> {
+    return ((await readIndex()) as { levels: IndexEntry[] }).levels;
+}
+
+/** Reads the file that a URL in the index leads to. */
+function readPublished(url: string): Promise<Buffer> {
+    return readFile(join(outDir, 'api/v1', decodeURIComponent(url)));
+}
+
 /** Lists the files of the endpoint, relative to its folder. */
 async function listEndpoint(): Promise<string[]> {
     const folder = join(outDir, 'api');
@@ -127,14 +144,39 @@ describe('build', () => {
 
         await buildSite();
 
+        const sha256 = await hash(VALID_CONTENT);
         expect(await readIndex()).toEqual({
             levels: [
-                { name: 'abyss', maker: 'Zoe', url: 'levels/Zoe/abyss.json' },
-                { name: 'Lava Maze', maker: 'Sam', url: 'levels/Sam/Lava%20Maze.json' },
-                { name: 'Level 10', maker: 'Zoe', url: 'levels/Zoe/Level%2010.json' },
-                { name: 'Level 2', maker: 'Zoe', url: 'levels/Zoe/Level%202.json' },
-                { name: 'Tower', maker: 'alex', url: 'levels/alex/Tower.json' },
-                { name: 'tower', maker: 'Sam', url: 'levels/Sam/tower.json' },
+                { name: 'abyss', maker: 'Zoe', url: 'levels/Zoe/abyss.json', infoUrl: 'info/Zoe/abyss.json', sha256 },
+                {
+                    name: 'Lava Maze',
+                    maker: 'Sam',
+                    url: 'levels/Sam/Lava%20Maze.json',
+                    infoUrl: 'info/Sam/Lava%20Maze.json',
+                    sha256,
+                },
+                {
+                    name: 'Level 10',
+                    maker: 'Zoe',
+                    url: 'levels/Zoe/Level%2010.json',
+                    infoUrl: 'info/Zoe/Level%2010.json',
+                    sha256,
+                },
+                {
+                    name: 'Level 2',
+                    maker: 'Zoe',
+                    url: 'levels/Zoe/Level%202.json',
+                    infoUrl: 'info/Zoe/Level%202.json',
+                    sha256,
+                },
+                {
+                    name: 'Tower',
+                    maker: 'alex',
+                    url: 'levels/alex/Tower.json',
+                    infoUrl: 'info/alex/Tower.json',
+                    sha256,
+                },
+                { name: 'tower', maker: 'Sam', url: 'levels/Sam/tower.json', infoUrl: 'info/Sam/tower.json', sha256 },
             ],
         });
         expect(listPageLevels(await readPage())).toEqual([
@@ -170,13 +212,69 @@ describe('build', () => {
 
         await buildSite();
 
-        const { levels } = (await readIndex()) as { levels: { url: string }[] };
+        const levels = await readEntries();
         expect(levels.map(({ url }) => url).sort()).toEqual(Object.keys(contents).sort());
         for (const { url } of levels) {
-            const published = await readFile(join(outDir, 'api/v1', decodeURIComponent(url)));
+            const published = await readPublished(url);
 
             expect(published.equals(contents[url] ?? new Uint8Array())).toBe(true);
         }
+    });
+
+    test('gives every entry of the index its fields in a fixed order', async () => {
+        await addFile('level/Sam/Lava Maze.json');
+        await addFile('level/Alex/Tower.json');
+
+        await buildSite();
+
+        const entries = await readEntries();
+        expect(entries.map((entry) => Object.keys(entry))).toEqual([
+            ['name', 'maker', 'url', 'infoUrl', 'sha256'],
+            ['name', 'maker', 'url', 'infoUrl', 'sha256'],
+        ]);
+    });
+
+    test('publishes the hash of the exact bytes of every level, in the index and in its info file', async () => {
+        const text = JSON.stringify({ ...createMinimalLevel(), note: 'Größe 迷宮 🔥' }, undefined, 2);
+        const contents: Record<string, Uint8Array> = {
+            'Alex/Tower': createContent(1),
+            'Sam/Tower': createContent(2),
+            'Sam/Lava Maze': new TextEncoder().encode(`\uFEFF${text.replaceAll('\n', '\r\n')}\r\n`),
+        };
+        for (const [path, content] of Object.entries(contents)) {
+            await addFile(`level/${path}.json`, content);
+        }
+
+        await buildSite();
+
+        const entries = await readEntries();
+        expect(entries.map(({ maker, name }) => `${maker}/${name}`).sort()).toEqual(Object.keys(contents).sort());
+        expect(new Set(entries.map(({ sha256 }) => sha256)).size).toBe(3);
+        for (const { maker, name, url, infoUrl, sha256 } of entries) {
+            expect(sha256).toMatch(SHA256);
+            expect(sha256).toBe(await hash(contents[`${maker}/${name}`] ?? new Uint8Array()));
+            expect(sha256).toBe(await hash(await readPublished(url)));
+            expect(JSON.parse((await readPublished(infoUrl)).toString())).toEqual({ sha256 });
+        }
+    });
+
+    test('changes only the hash of a level whose whitespace changed', async () => {
+        await addFile('level/Sam/Maze.json', createContent(1));
+        await addFile('level/Sam/Tower.json', createContent(2));
+        await buildSite();
+        const first = await readEntries();
+
+        await buildSite();
+
+        expect(await readEntries()).toEqual(first);
+
+        const changed = Buffer.concat([createContent(2), Buffer.from(' ')]);
+        await addFile('level/Sam/Tower.json', changed);
+        await buildSite();
+
+        const sha256 = await hash(changed);
+        expect(sha256).not.toBe(first[1]?.sha256);
+        expect(await readEntries()).toEqual([first[0], { ...first[1], sha256 }]);
     });
 
     test('publishes a level with only warnings, without printing it', async () => {
@@ -184,7 +282,7 @@ describe('build', () => {
 
         const output = await buildSite();
 
-        expect(await listEndpoint()).toEqual(['v1/levels.json', 'v1/levels/Sam/Tower.json']);
+        expect(await listEndpoint()).toEqual(['v1/info/Sam/Tower.json', 'v1/levels.json', 'v1/levels/Sam/Tower.json']);
         expect(await readIndex()).toMatchObject({ levels: [{ name: 'Tower' }] });
         expect(output).not.toContain('Tower');
     });
@@ -195,13 +293,14 @@ describe('build', () => {
         level.layers[1].objects.shift();
         level.layers[2].objects.push({ id: 900, name: '', type: 'pusher', x: 0, y: 0, width: 32, height: 32 });
         await addFile('level/Sam/Broken.json', encodeLevel(level));
+        await addFile('level/LICENSE', 'Not a level');
         await addFile('level/Sam/Tower.json');
 
         const output = await buildSite();
 
         expect(output.match(/`"level\/Sam\/Broken\.json"`\n {4}error \S+: /g)).toHaveLength(1);
         expect(output).not.toContain('warning unknown-type');
-        expect(await listEndpoint()).toEqual(['v1/levels.json', 'v1/levels/Sam/Tower.json']);
+        expect(await listEndpoint()).toEqual(['v1/info/Sam/Tower.json', 'v1/levels.json', 'v1/levels/Sam/Tower.json']);
         expect(await readIndex()).toMatchObject({ levels: [{ name: 'Tower' }] });
         expect(listPageLevels(await readPage())).toEqual(['Sam/Tower']);
     });
@@ -235,11 +334,21 @@ describe('build', () => {
         expect(page).toContain('&lt;img src=x onerror=alert(1)&gt;&quot;&#39;&amp;</a>');
         expect(page).not.toContain('<img');
         expect(await listEndpoint()).toContain(`v1/levels/${HOSTILE_MAKER}/Tower.json`);
+
+        const sha256 = await hash(VALID_CONTENT);
+        const infoUrl = `info/${encodeURIComponent(HOSTILE_MAKER)}/Tower.json`;
         expect(await readIndex()).toEqual({
             levels: [
-                { name: 'Tower', maker: HOSTILE_MAKER, url: `levels/${encodeURIComponent(HOSTILE_MAKER)}/Tower.json` },
+                {
+                    name: 'Tower',
+                    maker: HOSTILE_MAKER,
+                    url: `levels/${encodeURIComponent(HOSTILE_MAKER)}/Tower.json`,
+                    infoUrl,
+                    sha256,
+                },
             ],
         });
+        expect(JSON.parse((await readPublished(infoUrl)).toString())).toEqual({ sha256 });
     });
 
     test('takes nothing in a name or maker as a pattern or variable', async () => {
@@ -270,6 +379,8 @@ describe('build', () => {
         await buildSite();
 
         expect(await listEndpoint()).toEqual([
+            'v1/info/Alex/Cave.json',
+            'v1/info/Alex/Maze.json',
             'v1/levels.json',
             'v1/levels/Alex/Cave.json',
             'v1/levels/Alex/Maze.json',
@@ -369,24 +480,41 @@ describe('dev server', () => {
         return JSON.parse((await get('/api/v1/levels.json')).body.toString());
     }
 
-    test('serves the page, the index and the levels', async () => {
+    async function getInfo(infoUrl: string): Promise<unknown> {
+        return JSON.parse((await get(`/api/v1/${infoUrl}`)).body.toString());
+    }
+
+    test('serves the page, the index, the levels and their info files', async () => {
         const content = createContent(1);
         await addFile('level/Sam/Lava Maze.json', content);
 
         const page = await get('/');
         const index = await get('/api/v1/levels.json');
         const level = await get('/api/v1/levels/Sam/Lava%20Maze.json');
+        const info = await get('/api/v1/info/Sam/Lava%20Maze.json');
+        const sha256 = await hash(content);
 
         expect(page.status).toBe(200);
         expect(listPageLevels(page.body.toString())).toEqual(['Sam/Lava Maze']);
         expect(index.status).toBe(200);
         expect(index.type).toContain('application/json');
         expect(JSON.parse(index.body.toString())).toEqual({
-            levels: [{ name: 'Lava Maze', maker: 'Sam', url: 'levels/Sam/Lava%20Maze.json' }],
+            levels: [
+                {
+                    name: 'Lava Maze',
+                    maker: 'Sam',
+                    url: 'levels/Sam/Lava%20Maze.json',
+                    infoUrl: 'info/Sam/Lava%20Maze.json',
+                    sha256,
+                },
+            ],
         });
         expect(level.status).toBe(200);
         expect(level.type).toContain('application/json');
         expect(level.body.equals(content)).toBe(true);
+        expect(info.status).toBe(200);
+        expect(info.type).toContain('application/json');
+        expect(JSON.parse(info.body.toString())).toEqual({ sha256 });
     });
 
     test('serves an empty index without levels', async () => {
@@ -414,6 +542,26 @@ describe('dev server', () => {
         expect((await get('/api/v1/levels/Sam/Tower.json')).status).toBe(404);
     });
 
+    test('gives the new hash of a level that changed, and none after it is deleted', async () => {
+        const infoUrl = 'info/Sam/Tower.json';
+        const original = createContent(1);
+        await addFile('level/Sam/Tower.json', original);
+
+        expect(await getIndex()).toMatchObject({ levels: [{ infoUrl, sha256: await hash(original) }] });
+        expect(await getInfo(infoUrl)).toEqual({ sha256: await hash(original) });
+
+        const changed = Buffer.concat([original, Buffer.from(' ')]);
+        await addFile('level/Sam/Tower.json', changed);
+
+        expect(await getIndex()).toMatchObject({ levels: [{ infoUrl, sha256: await hash(changed) }] });
+        expect(await getInfo(infoUrl)).toEqual({ sha256: await hash(changed) });
+
+        await rm(join(root, 'level/Sam/Tower.json'));
+
+        expect(await getIndex()).toEqual({ levels: [] });
+        expect((await get(`/api/v1/${infoUrl}`)).status).toBe(404);
+    });
+
     test('ignores the query, and how the path is encoded', async () => {
         await addFile(`level/${HOSTILE_MAKER}/Tower.json`);
         const encoded = encodeURIComponent(HOSTILE_MAKER);
@@ -434,6 +582,10 @@ describe('dev server', () => {
         '/api/v1/levels/Sam/Missing.json',
         '/api/v1/levels/Sam/Broken.json',
         '/api/v1/levels/LICENSE',
+        '/api/v1/info',
+        '/api/v1/info/Sam/Missing.json',
+        '/api/v1/info/Sam/Broken.json',
+        '/api/v1/info/LICENSE',
         '/api/v1/levels/../../package.json',
         '/api/v1/levels/%2E%2E%2FLICENSE',
         '/api/v1/levels/%E0%A4%A.json',
