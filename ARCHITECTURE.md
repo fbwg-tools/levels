@@ -2,7 +2,7 @@
 
 # Architecture
 
-Verified against 0820955 on 2027-01-01.
+Verified against 5bc8244 on 2027-01-02.
 
 This repository holds the levels that players submit, and the code around them. All code is in `site/`: a validator that knows the rules for a level, a check that applies it to a pull request on GitHub, and the site, which is a page that lists the levels and an endpoint of static JSON files. Node runs the validator and the check as TypeScript, without a build. Vite builds the site, so there is no server.
 
@@ -52,7 +52,7 @@ The commands are in [AGENTS.md](AGENTS.md#commands).
 1. [`deploy.yml`](.github/workflows/deploy.yml) runs `notch run build` on every push to `develop`.
 2. [`levels-plugin.ts`](site/src/publishing/levels-plugin.ts) lets [`read-levels.ts`](site/src/publishing/read-levels.ts) check every level again. One with an error is left out and printed, and doesn't stop the build.
 3. Vite bundles `page/`, and then [`render-levels.ts`](site/src/publishing/render-levels.ts) gives the list that replaces the placeholder in `index.html`.
-4. Once Vite has written `dist/`, [`write-endpoint.ts`](site/src/publishing/write-endpoint.ts) adds `api/v1/`: a copy of each level, byte for byte, an info file with the SHA-256 of those bytes, and the index, which has the same hashes.
+4. Once Vite has written `dist/`, [`write-endpoint.ts`](site/src/publishing/write-endpoint.ts) adds `api/v1/`: a copy of each level, byte for byte, an info file with the SHA-256 of those bytes, and last the index, which has the same hashes.
 5. The workflow puts `dist/` on GitHub Pages.
 
 In the browser, the list is already in the page. The scripts only hide what doesn't match, and load a level when it is copied. `notch run dev` does the same as the build, but reads the levels again for every request.

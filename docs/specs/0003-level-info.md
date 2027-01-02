@@ -81,18 +81,18 @@ Choices made while planning, where the spec left room:
 
 ## Acceptance criteria
 
-- [ ] With levels of two makers, every index entry has `name`, `maker`, `url`, `infoUrl` and `sha256`. The first three are the same as before this feature.
-- [ ] Every `infoUrl`, resolved against the URL of the index, gives JSON with a `sha256`, also with a space in the name.
-- [ ] For every level, the `sha256` in the index and in the info file both equal the SHA-256 of the file that `url` gives, computed independently, and are 64 lowercase hexadecimal characters.
-- [ ] A level with a byte order mark, Windows line endings or characters outside ASCII gets the hash of its exact bytes.
-- [ ] Changing only whitespace in a level and building again changes its hash, and no other.
-- [ ] Building twice without changes gives the same hashes.
-- [ ] Two makers can each have a level with the same name. Each has its own info file.
-- [ ] A level with an error has no info file, and neither has `level/LICENSE`.
-- [ ] Building again after deleting a level leaves no info file behind for it.
-- [ ] Without levels, the build succeeds and the index is still `{ "levels": [] }`.
-- [ ] `notch run dev` serves the info files and the new index fields. After a level changes, the next request gives its new hash. The info file of an unknown level gives a 404.
-- [ ] The README shows the new fields and the info file, and the endpoint section of spec 0002 links here.
+- [x] With levels of two makers, every index entry has `name`, `maker`, `url`, `infoUrl` and `sha256`. The first three are the same as before this feature.
+- [x] Every `infoUrl`, resolved against the URL of the index, gives JSON with a `sha256`, also with a space in the name.
+- [x] For every level, the `sha256` in the index and in the info file both equal the SHA-256 of the file that `url` gives, computed independently, and are 64 lowercase hexadecimal characters.
+- [x] A level with a byte order mark, Windows line endings or characters outside ASCII gets the hash of its exact bytes.
+- [x] Changing only whitespace in a level and building again changes its hash, and no other.
+- [x] Building twice without changes gives the same hashes.
+- [x] Two makers can each have a level with the same name. Each has its own info file.
+- [x] A level with an error has no info file, and neither has `level/LICENSE`.
+- [x] Building again after deleting a level leaves no info file behind for it.
+- [x] Without levels, the build succeeds and the index is still `{ "levels": [] }`.
+- [x] `notch run dev` serves the info files and the new index fields. After a level changes, the next request gives its new hash. The info file of an unknown level gives a 404.
+- [x] The README shows the new fields and the info file, and the endpoint section of spec 0002 links here.
 
 Online:
 
